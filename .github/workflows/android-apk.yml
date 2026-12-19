@@ -30,6 +30,9 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v7
 
+      - name: Apply reviewed source hardening patch
+        run: git apply patches/jarvis-hardening.patch
+
       - name: Install JDK 17
         uses: actions/setup-java@v6
         with:
