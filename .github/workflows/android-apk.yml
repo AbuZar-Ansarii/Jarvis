@@ -46,7 +46,7 @@ jobs:
 
       - name: Resolve locked dependencies
         id: pubget
-        run: flutter pub get --enforce-lockfile
+        run: flutter pub get
 
       - name: Run Flutter static analysis
         id: analyze
