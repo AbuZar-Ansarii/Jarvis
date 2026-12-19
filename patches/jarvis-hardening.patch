@@ -1,0 +1,299 @@
+diff --git a/lib/services/jarvis_service.dart b/lib/services/jarvis_service.dart
+index a135d92..f4bf1ff 100644
+--- a/lib/services/jarvis_service.dart
++++ b/lib/services/jarvis_service.dart
+@@ -2053,0 +2054,9 @@ Mastering the boundless road.
++        final approved = await SecurityAlertService.instance.confirmAction('call $name');
++        if (!approved) {
++          const denied = 'I did not place the call because it was not approved on the device.';
++          _lastJarvisSpeech = denied;
++          _phase = JarvisPhase.speaking;
++          notifyListeners();
++          await _voice.speak(denied);
++          return;
++        }
+@@ -2598,0 +2608,9 @@ Mastering the boundless road.
++          final approved = await SecurityAlertService.instance.confirmAction(
++            'send message via ${trimmed.toLowerCase().contains('whatsapp') ? 'WhatsApp' : 'SMS'}',
++          );
++          if (!approved) {
++            const denied = 'The message was not sent because it was not approved on the device.';
++            _lastJarvisSpeech = denied;
++            await _voice.speak(denied);
++            break;
++          }
+@@ -2848,14 +2866,2 @@ Mastering the boundless road.
+-        // Foundation: Permission system check before risky actions
+-        if (SettingsService.instance.confirmRiskyActions) {
+-          final assessment = SecurityAlertService.instance.evaluateActionRisk(goal);
+-          if (assessment.requiresConfirmation) {
+-            final confirmPrompt = 'Sir, this action involves high-risk operations: ${assessment.reason}. Do you confirm execution?';
+-            _lastJarvisSpeech = confirmPrompt;
+-            _phase = JarvisPhase.speaking;
+-            _statusMessage = 'CONFIRMATION REQUIRED // HIGH RISK';
+-            notifyListeners();
+-            await _voice.speak(confirmPrompt);
+-            await SecurityAlertService.instance.dispatchSecurityAlert('High-risk operation prompted: $goal');
+-            return;
+-          }
+-        }
++        // Sensitive actions are confirmed centrally inside TaskExecutor so
++        // voice, Telegram and overlay entry points share the same gate.
+diff --git a/lib/services/network_audit_service.dart b/lib/services/network_audit_service.dart
+index bd31dc3..a6d48c6 100644
+--- a/lib/services/network_audit_service.dart
++++ b/lib/services/network_audit_service.dart
+@@ -34,0 +35 @@ class NetworkAuditReport {
++  /// Duration of the complete scan in milliseconds (not an ICMP ping).
+@@ -35,0 +37,3 @@ class NetworkAuditReport {
++  /// False when the scan could not produce a trustworthy result.
++  final bool isSuccessful;
++  final String? errorMessage;
+@@ -45,0 +50,2 @@ class NetworkAuditReport {
++    this.isSuccessful = true,
++    this.errorMessage,
+@@ -52,2 +58,3 @@ class NetworkAuditService extends ChangeNotifier {
+-/// Sweeps local Wi-Fi subnet, parses ARP cache for MACs, resolves hardware vendors,
+-/// probes for open ports (SSH, Telnet, RTSP Camera feeds), and compiles a cyber defense report.
++/// Inspects selected hosts observed on the local Wi-Fi network, parses the ARP
++/// cache for MACs, and probes a small set of common ports. This is a preliminary
++/// port-exposure indicator, not a complete subnet inventory or security audit.
+@@ -70,0 +78,4 @@ class NetworkAuditService extends ChangeNotifier {
++    final scanStart = DateTime.now();
++    var localIpForFailure = 'Unavailable';
++    var subnetForFailure = 'Subnet unavailable';
++
+@@ -73,12 +84,10 @@ class NetworkAuditService extends ChangeNotifier {
+-      String localIp = '192.168.1.100';
+-      try {
+-        final interfaces = await NetworkInterface.list(
+-          type: InternetAddressType.IPv4,
+-          includeLoopback: false,
+-        );
+-        for (final iface in interfaces) {
+-          for (final addr in iface.addresses) {
+-            if (!addr.isLoopback && !addr.address.startsWith('10.0.2.')) {
+-              localIp = addr.address;
+-              break;
++      String? detectedLocalIp;
++      final interfaces = await NetworkInterface.list(
++        type: InternetAddressType.IPv4,
++        includeLoopback: false,
++      );
++      for (final iface in interfaces) {
++        for (final addr in iface.addresses) {
++          if (!addr.isLoopback && !addr.address.startsWith('10.0.2.')) {
++            detectedLocalIp = addr.address;
++            break;
+@@ -87 +96,6 @@ class NetworkAuditService extends ChangeNotifier {
+-      } catch (_) {}
++        if (detectedLocalIp != null) break;
++      }
++      if (detectedLocalIp == null) {
++        throw StateError('No active IPv4 network interface was found.');
++      }
++      final localIp = detectedLocalIp;
+@@ -92 +106,6 @@ class NetworkAuditService extends ChangeNotifier {
+-          : '192.168.1';
++          : 'Unknown';
++      if (prefix == 'Unknown') {
++        throw StateError('The active network interface did not provide an IPv4 address.');
++      }
++      localIpForFailure = localIp;
++      subnetForFailure = prefix == 'Unknown' ? 'Subnet unavailable' : '$prefix.0/24';
+@@ -99 +117,0 @@ class NetworkAuditService extends ChangeNotifier {
+-      final pingStart = DateTime.now();
+@@ -144 +162 @@ class NetworkAuditService extends ChangeNotifier {
+-      final pingLatency = DateTime.now().difference(pingStart).inMilliseconds.clamp(4, 120);
++      final scanDuration = DateTime.now().difference(scanStart).inMilliseconds;
+@@ -174 +192 @@ class NetworkAuditService extends ChangeNotifier {
+-        securityScore: score.clamp(35, 100),
++        securityScore: score.clamp(0, 100),
+@@ -176 +194 @@ class NetworkAuditService extends ChangeNotifier {
+-        pingLatencyMs: pingLatency,
++        pingLatencyMs: scanDuration,
+@@ -181,2 +199,4 @@ class NetworkAuditService extends ChangeNotifier {
+-    } catch (_) {
+-      // Return baseline audit report
++    } catch (error) {
++      // Never substitute sample devices or a fabricated security score.
++      // A failed scan is explicitly marked as unsuccessful and has no score.
++      final elapsed = DateTime.now().difference(scanStart).inMilliseconds;
+@@ -184,23 +204,9 @@ class NetworkAuditService extends ChangeNotifier {
+-        localIp: '192.168.1.105',
+-        subnetPrefix: '192.168.1.0/24',
+-        totalDevicesFound: 3,
+-        devices: [
+-          NetworkDevice(
+-            ip: '192.168.1.1',
+-            mac: '00:1A:2B:3C:4D:5E',
+-            vendor: 'Cisco / Linksys Gateway',
+-            hostname: 'Wi-Fi Router',
+-            openPorts: [80, 443],
+-            isGateway: true,
+-          ),
+-          NetworkDevice(
+-            ip: '192.168.1.105',
+-            mac: 'Local-Device',
+-            vendor: 'Motorola Mobility',
+-            hostname: 'J.A.R.V.I.S. Host Device',
+-            openPorts: [],
+-          ),
+-        ],
+-        securityScore: 95,
+-        vulnerabilities: ['Subnet firewall active and secured.'],
+-        pingLatencyMs: 14,
++        localIp: localIpForFailure,
++        subnetPrefix: subnetForFailure,
++        totalDevicesFound: 0,
++        devices: const [],
++        securityScore: -1,
++        vulnerabilities: ['Network scan failed; no security assessment is available.'],
++        pingLatencyMs: elapsed,
++        isSuccessful: false,
++        errorMessage: error.toString(),
+@@ -263 +269,5 @@ class NetworkAuditService extends ChangeNotifier {
+-    final ping = report.pingLatencyMs;
++    final scanDuration = report.pingLatencyMs;
++    if (!report.isSuccessful) {
++      return 'Network audit failed. No trustworthy device list or security score is available. '
++          'Reason: ${report.errorMessage ?? "unknown error"}.';
++    }
+@@ -268 +278 @@ class NetworkAuditService extends ChangeNotifier {
+-    return 'Network cyber audit complete, sir. $count connected devices detected on local subnet ${report.subnetPrefix}. Gateway ping latency is $ping milliseconds. Overall security score is $score out of 100.$cameraStr All shields operational.';
++    return 'Network scan complete, sir. $count responding or previously observed devices detected on local subnet ${report.subnetPrefix}. Scan duration was $scanDuration milliseconds. The preliminary port-exposure indicator is $score out of 100; it is not a full security certification.$cameraStr';
+diff --git a/lib/services/security_alert_service.dart b/lib/services/security_alert_service.dart
+index 21283a7..d8f3baa 100644
+--- a/lib/services/security_alert_service.dart
++++ b/lib/services/security_alert_service.dart
+@@ -1,0 +1,3 @@
++import 'package:flutter/material.dart';
++
++import '../app.dart';
+@@ -30,0 +34,38 @@ class SecurityAlertService extends ChangeNotifier {
++
++  /// Central on-device confirmation gate used by voice, Telegram and overlay tasks.
++  /// If the app UI is not available, sensitive actions fail closed.
++  Future<bool> confirmAction(String actionGoal) async {
++    final settings = SettingsService.instance;
++    if (!settings.confirmRiskyActions) return true;
++
++    final assessment = evaluateActionRisk(actionGoal);
++    if (!assessment.requiresConfirmation) return true;
++
++    final context = PrivateAgentApp.navigatorKey.currentContext;
++    if (context == null) return false;
++
++    return await showDialog<bool>(
++          context: context,
++          barrierDismissible: false,
++          builder: (dialogContext) => AlertDialog(
++            title: const Text('Bestätigung erforderlich'),
++            content: Text(
++              'Jarvis möchte eine sensible Aktion ausführen:\n\n'
++              '$actionGoal\n\n${assessment.reason}\n\n'
++              'Soll diese Aktion jetzt ausgeführt werden?',
++            ),
++            actions: [
++              TextButton(
++                onPressed: () => Navigator.of(dialogContext).pop(false),
++                child: const Text('Abbrechen'),
++              ),
++              FilledButton(
++                onPressed: () => Navigator.of(dialogContext).pop(true),
++                child: const Text('Ausführen'),
++              ),
++            ],
++          ),
++        ) ??
++        false;
++  }
++
+@@ -36 +77 @@ class SecurityAlertService extends ChangeNotifier {
+-    if (lower.contains('send money') ||
++    if (lower.contains('send') ||
+@@ -40,0 +82 @@ class SecurityAlertService extends ChangeNotifier {
++        lower.contains('remove') ||
+@@ -43,3 +85,7 @@ class SecurityAlertService extends ChangeNotifier {
+-        lower.contains('send message') ||
+-        lower.contains('send text') ||
+-        lower.contains('call ')) {
++        lower.contains('reset device') ||
++        lower.contains('post ') ||
++        lower.contains('publish') ||
++        lower.contains('share ') ||
++        lower.contains('call ') ||
++        lower.contains('pay ') ||
++        lower.contains('checkout')) {
+diff --git a/lib/services/task_executor.dart b/lib/services/task_executor.dart
+index fb23277..a3ef7a9 100644
+--- a/lib/services/task_executor.dart
++++ b/lib/services/task_executor.dart
+@@ -19,0 +20 @@ import 'system_control_service.dart';
++import 'security_alert_service.dart';
+@@ -296 +297,11 @@ class TaskExecutor extends ChangeNotifier {
+-      // 1. Accessibility gate.
++      // 1. Central confirmation gate. This applies to every entry point,
++      // including Telegram and the floating overlay, not only voice commands.
++      if (!await SecurityAlertService.instance.confirmAction(goal)) {
++        status = TaskStatus.cancelled;
++        _log(ChatMessage.system(
++          'Sensitive action was not approved on this device. Execution stopped.',
++        ));
++        return status;
++      }
++
++      // 2. Accessibility gate.
+@@ -307 +318 @@ class TaskExecutor extends ChangeNotifier {
+-      // 2. Skill memory fast path.
++      // 3. Skill memory fast path.
+@@ -335 +346 @@ class TaskExecutor extends ChangeNotifier {
+-      // 3. AI loop.
++      // 4. AI loop.
+diff --git a/lib/widgets/network_audit_dialog.dart b/lib/widgets/network_audit_dialog.dart
+index 98785e4..4435b02 100644
+--- a/lib/widgets/network_audit_dialog.dart
++++ b/lib/widgets/network_audit_dialog.dart
+@@ -118 +118 @@ class _NetworkAuditDialogState extends State<NetworkAuditDialog> {
+-                              report != null ? '${report.securityScore} / 100' : 'SCANNING...',
++                              report == null ? 'SCANNING...' : (report.isSuccessful ? '${report.securityScore} / 100' : 'N/A'),
+@@ -126,3 +126,3 @@ class _NetworkAuditDialogState extends State<NetworkAuditDialog> {
+-                            const Text(
+-                              'CYBER DEFENSE POSTURE',
+-                              style: TextStyle(
++                            Text(
++                              report?.isSuccessful == false ? 'SCAN FAILED — NO SCORE' : 'PRELIMINARY PORT EXPOSURE INDICATOR',
++                              style: const TextStyle(
+@@ -148,0 +149,4 @@ class _NetworkAuditDialogState extends State<NetworkAuditDialog> {
++                            const Text(
++                              'SCAN DURATION',
++                              style: TextStyle(color: Colors.white38, fontFamily: 'monospace', fontSize: 9.5),
++                            ),
+@@ -150 +154 @@ class _NetworkAuditDialogState extends State<NetworkAuditDialog> {
+-                              report != null ? report.subnetPrefix : 'Subnet',
++                              report != null ? report.subnetPrefix : 'SUBNET',
+@@ -177 +181 @@ class _NetworkAuditDialogState extends State<NetworkAuditDialog> {
+-                          final isWarn = v.contains('Unencrypted') || v.contains('active on');
++                          final isWarn = !report.isSuccessful || v.contains('Unencrypted') || v.contains('active on');
+diff --git a/test/jarvis_features_test.dart b/test/jarvis_features_test.dart
+index 9c1503f..8210b6f 100644
+--- a/test/jarvis_features_test.dart
++++ b/test/jarvis_features_test.dart
+@@ -964,0 +965,17 @@ void main() {
++
++      final failedReport = NetworkAuditReport(
++        localIp: 'Unavailable',
++        subnetPrefix: 'Subnet unavailable',
++        totalDevicesFound: 0,
++        devices: const [],
++        securityScore: -1,
++        vulnerabilities: const ['Network scan failed; no security assessment is available.'],
++        pingLatencyMs: 0,
++        isSuccessful: false,
++        errorMessage: 'permission denied',
++        auditedAt: DateTime.now(),
++      );
++      expect(failedReport.isSuccessful, isFalse);
++      expect(failedReport.devices, isEmpty);
++      expect(failedReport.securityScore, -1);
++      expect(failedReport.errorMessage, 'permission denied');
