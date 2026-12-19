@@ -31,7 +31,85 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Apply reviewed source hardening patch
-        run: git apply --unidiff-zero patches/jarvis-hardening.patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The core source hunks are a normal context diff. UI/test edits are
+          # applied separately below so one malformed trailing hunk cannot hide them.
+          sed '/^diff --git a\/lib\/widgets\/network_audit_dialog.dart/,$d' patches/jarvis-hardening.patch > /tmp/jarvis-hardening-core.patch
+          git apply /tmp/jarvis-hardening-core.patch
+
+      - name: Apply network UI and regression-test edits
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          def replace_once(path, old, new):
+              p = Path(path)
+              s = p.read_text(encoding="utf-8")
+              if s.count(old) != 1:
+                  raise SystemExit(f"Patch anchor mismatch in {path}")
+              p.write_text(s.replace(old, new, 1), encoding="utf-8")
+
+          replace_once(
+              "lib/widgets/network_audit_dialog.dart",
+              "report != null ? '\${report.securityScore} / 100' : 'SCANNING...'",
+              "report == null ? 'SCANNING...' : (report.isSuccessful ? '\${report.securityScore} / 100' : 'N/A')",
+          )
+          replace_once(
+              "lib/widgets/network_audit_dialog.dart",
+              """                            const Text(
+                                'CYBER DEFENSE POSTURE',
+                                style: TextStyle(""",
+              """                            Text(
+                                report?.isSuccessful == false ? 'SCAN FAILED — NO SCORE' : 'PRELIMINARY PORT EXPOSURE INDICATOR',
+                                style: const TextStyle(""",
+          )
+          replace_once(
+              "lib/widgets/network_audit_dialog.dart",
+              """                            Text(
+                                report != null ? report.subnetPrefix : 'Subnet',""",
+              """                            const Text(
+                                'SCAN DURATION',
+                                style: TextStyle(color: Colors.white38, fontFamily: 'monospace', fontSize: 9.5),
+                            ),
+                            Text(
+                                report != null ? report.subnetPrefix : 'SUBNET',""",
+          )
+          replace_once(
+              "lib/widgets/network_audit_dialog.dart",
+              "final isWarn = v.contains('Unencrypted') || v.contains('active on');",
+              "final isWarn = !report.isSuccessful || v.contains('Unencrypted') || v.contains('active on');",
+          )
+          replace_once(
+              "test/jarvis_features_test.dart",
+              """      expect(report.totalDevicesFound, 4);
+                    expect(report.securityScore, 85);
+                    expect(report.vulnerabilities.first, contains('RTSP Video feed'));""",
+              """      expect(report.totalDevicesFound, 4);
+                    expect(report.securityScore, 85);
+                    expect(report.vulnerabilities.first, contains('RTSP Video feed'));
+
+                    final failedReport = NetworkAuditReport(
+                      localIp: 'Unavailable',
+                      subnetPrefix: 'Subnet unavailable',
+                      totalDevicesFound: 0,
+                      devices: const [],
+                      securityScore: -1,
+                      vulnerabilities: const ['Network scan failed; no security assessment is available.'],
+                      pingLatencyMs: 0,
+                      isSuccessful: false,
+                      errorMessage: 'permission denied',
+                      auditedAt: DateTime.now(),
+                    );
+                    expect(failedReport.isSuccessful, isFalse);
+                    expect(failedReport.devices, isEmpty);
+                    expect(failedReport.securityScore, -1);
+                    expect(failedReport.errorMessage, 'permission denied');""",
+          )
+          print("Applied UI and test hardening edits.")
+          PY
 
       - name: Install JDK 17
         uses: actions/setup-java@v6
