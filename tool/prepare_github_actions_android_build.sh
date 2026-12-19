@@ -38,8 +38,21 @@ if [[ ! -f "$ANDROID_DIR/gradlew" || ! -f "$WRAPPER_DIR/gradle-wrapper.jar" ]]; 
   cp "$TMP_DIR/wrapper_seed/android/gradlew" "$ANDROID_DIR/gradlew"
   cp "$TMP_DIR/wrapper_seed/android/gradlew.bat" "$ANDROID_DIR/gradlew.bat"
   cp "$TMP_DIR/wrapper_seed/android/gradle/wrapper/gradle-wrapper.jar" "$WRAPPER_DIR/gradle-wrapper.jar"
+  if [[ ! -f "$WRAPPER_DIR/gradle-wrapper.properties" ]]; then
+    cp "$TMP_DIR/wrapper_seed/android/gradle/wrapper/gradle-wrapper.properties" "$WRAPPER_DIR/gradle-wrapper.properties"
+  fi
   chmod +x "$ANDROID_DIR/gradlew"
 fi
+
+# Pin the Gradle wrapper independently of the temporary Flutter template.
+# Flutter 3.50 supports Gradle >=9.3.1; AGP 9.3.1 requires Gradle >=9.5.0.
+cat > "$WRAPPER_DIR/gradle-wrapper.properties" <<'EOF'
+distributionBase=GRADLE_USER_HOME
+distributionPath=wrapper/dists
+zipStoreBase=GRADLE_USER_HOME
+zipStorePath=wrapper/dists
+distributionUrl=https\\://services.gradle.org/distributions/gradle-9.5.0-all.zip
+EOF
 
 # settings.gradle.kts needs both SDK locations before project configuration.
 {
