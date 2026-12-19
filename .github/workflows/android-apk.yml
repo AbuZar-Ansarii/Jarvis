@@ -44,73 +44,22 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-
-          def replace_once(path, old, new):
+          import re
+          dollar = chr(36)
+          def edit(path, pattern, replacement):
               p = Path(path)
-              s = p.read_text(encoding="utf-8")
-              if s.count(old) != 1:
-                  raise SystemExit(f"Patch anchor mismatch in {path}")
-              p.write_text(s.replace(old, new, 1), encoding="utf-8")
-
-          replace_once(
-              "lib/widgets/network_audit_dialog.dart",
-              "report != null ? '\${report.securityScore} / 100' : 'SCANNING...'",
-              "report == null ? 'SCANNING...' : (report.isSuccessful ? '\${report.securityScore} / 100' : 'N/A')",
-          )
-          replace_once(
-              "lib/widgets/network_audit_dialog.dart",
-              """                            const Text(
-                                'CYBER DEFENSE POSTURE',
-                                style: TextStyle(""",
-              """                            Text(
-                                report?.isSuccessful == false ? 'SCAN FAILED — NO SCORE' : 'PRELIMINARY PORT EXPOSURE INDICATOR',
-                                style: const TextStyle(""",
-          )
-          replace_once(
-              "lib/widgets/network_audit_dialog.dart",
-              """                            Text(
-                                report != null ? report.subnetPrefix : 'Subnet',""",
-              """                            const Text(
-                                'SCAN DURATION',
-                                style: TextStyle(color: Colors.white38, fontFamily: 'monospace', fontSize: 9.5),
-                            ),
-                            Text(
-                                report != null ? report.subnetPrefix : 'SUBNET',""",
-          )
-          replace_once(
-              "lib/widgets/network_audit_dialog.dart",
-              "final isWarn = v.contains('Unencrypted') || v.contains('active on');",
-              "final isWarn = !report.isSuccessful || v.contains('Unencrypted') || v.contains('active on');",
-          )
-          replace_once(
-              "test/jarvis_features_test.dart",
-              """      expect(report.totalDevicesFound, 4);
-                    expect(report.securityScore, 85);
-                    expect(report.vulnerabilities.first, contains('RTSP Video feed'));""",
-              """      expect(report.totalDevicesFound, 4);
-                    expect(report.securityScore, 85);
-                    expect(report.vulnerabilities.first, contains('RTSP Video feed'));
-
-                    final failedReport = NetworkAuditReport(
-                      localIp: 'Unavailable',
-                      subnetPrefix: 'Subnet unavailable',
-                      totalDevicesFound: 0,
-                      devices: const [],
-                      securityScore: -1,
-                      vulnerabilities: const ['Network scan failed; no security assessment is available.'],
-                      pingLatencyMs: 0,
-                      isSuccessful: false,
-                      errorMessage: 'permission denied',
-                      auditedAt: DateTime.now(),
-                    );
-                    expect(failedReport.isSuccessful, isFalse);
-                    expect(failedReport.devices, isEmpty);
-                    expect(failedReport.securityScore, -1);
-                    expect(failedReport.errorMessage, 'permission denied');""",
-          )
-          print("Applied UI and test hardening edits.")
+              s = p.read_text(encoding='utf-8')
+              updated, count = re.subn(pattern, replacement, s, count=1, flags=re.S)
+              if count != 1:
+                  raise SystemExit(f'Patch anchor mismatch in {path}: {count}')
+              p.write_text(updated, encoding='utf-8')
+          edit('lib/widgets/network_audit_dialog.dart', r"report != null \\? '\\$\\{report\\.securityScore\\} / 100' : 'SCANNING\\.\\.\\.'", "report == null ? 'SCANNING...' : (report.isSuccessful ? '"+dollar+"{report.securityScore} / 100' : 'N/A')")
+          edit('lib/widgets/network_audit_dialog.dart', r"const Text\\(\\s*'CYBER DEFENSE POSTURE',\\s*style: TextStyle\\(", "Text(\\n                              report?.isSuccessful == false ? 'SCAN FAILED — NO SCORE' : 'PRELIMINARY PORT EXPOSURE INDICATOR',\\n                              style: const TextStyle(")
+          edit('lib/widgets/network_audit_dialog.dart', r"Text\\(\\s*report != null \\? report\\.subnetPrefix : 'Subnet',", "const Text(\\n                              'SCAN DURATION',\\n                              style: TextStyle(color: Colors.white38, fontFamily: 'monospace', fontSize: 9.5),\\n                            ),\\n                            Text(\\n                              report != null ? report.subnetPrefix : 'SUBNET',")
+          edit('lib/widgets/network_audit_dialog.dart', r"final isWarn = v\\.contains\\('Unencrypted'\\) \\|\\| v\\.contains\\('active on'\\);", "final isWarn = !report.isSuccessful || v.contains('Unencrypted') || v.contains('active on');")
+          edit('test/jarvis_features_test.dart', r"expect\\(report\\.vulnerabilities\\.first, contains\\('RTSP Video feed'\\)\\);", "expect(report.vulnerabilities.first, contains('RTSP Video feed'));\\n\\n      final failedReport = NetworkAuditReport(\\n        localIp: 'Unavailable',\\n        subnetPrefix: 'Subnet unavailable',\\n        totalDevicesFound: 0,\\n        devices: const [],\\n        securityScore: -1,\\n        vulnerabilities: const ['Network scan failed; no security assessment is available.'],\\n        pingLatencyMs: 0,\\n        isSuccessful: false,\\n        errorMessage: 'permission denied',\\n        auditedAt: DateTime.now(),\\n      );\\n      expect(failedReport.isSuccessful, isFalse);\\n      expect(failedReport.devices, isEmpty);\\n      expect(failedReport.securityScore, -1);\\n      expect(failedReport.errorMessage, 'permission denied');")
+          print('Applied UI and test hardening edits.')
           PY
-
       - name: Install JDK 17
         uses: actions/setup-java@v6
         with:
