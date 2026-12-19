@@ -3,8 +3,6 @@ name: Jarvis Android APK
 on:
   push:
     branches: [master, main, "fix/**", "ci/**"]
-  pull_request:
-    branches: [master, main]
   workflow_dispatch:
 
 permissions:
@@ -62,7 +60,7 @@ jobs:
       - name: Build universal Android APK
         id: apk
         if: ${{ always() && steps.pubget.outcome == 'success' }}
-        run: flutter build apk --release --no-pub
+        run: flutter build apk --release --no-pub --verbose
 
       - name: Upload APK artifact
         if: always()
