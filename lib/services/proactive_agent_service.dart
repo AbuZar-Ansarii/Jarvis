@@ -223,10 +223,10 @@ class ProactiveAgentService extends ChangeNotifier {
         final dedupId = 'morning_prompt_${now.year}_${now.month}_${now.day}';
         _currentSuggestion = ProactiveSuggestion(
           id: dedupId,
-          title: 'Morning Briefing Available',
-          description: 'Ready to deliver weather, schedule, and today’s top headlines, sir.',
+          title: 'Sabah bilgilendirmesi hazır',
+          description: 'Hava durumunu, programınızı ve günün önemli haberlerini sunmaya hazırım efendim.',
           actionGoal: 'Good morning',
-          spokenPrompt: "Good morning, sir. Would you like your morning briefing with today's weather, schedule, and headlines?",
+          spokenPrompt: "Günaydın efendim. Hava durumunu, günlük programınızı ve önemli haberleri içeren sabah bilgilendirmesini ister misiniz?",
           actionLabel: 'Briefing',
           timestamp: now,
         );
@@ -331,7 +331,7 @@ class ProactiveAgentService extends ChangeNotifier {
           title: 'Morning Briefing (Test)',
           description: 'Weather, schedule and top news headlines ready, sir.',
           actionGoal: 'good morning',
-          spokenPrompt: "Good morning, sir. Would you like your morning briefing with today's weather, schedule, and headlines?",
+          spokenPrompt: "Günaydın efendim. Hava durumunu, günlük programınızı ve önemli haberleri içeren sabah bilgilendirmesini ister misiniz?",
           actionLabel: 'Briefing',
           timestamp: now,
         );
@@ -403,7 +403,7 @@ Output ONLY a JSON array of strings:
 
     final dump = await automation.dumpScreen();
     if (dump.isEmpty) {
-      return 'The active screen appears to be blank or inaccessible at this moment, sir.';
+      return 'Şu anda etkin ekran boş görünüyor veya ekrana erişemiyorum efendim.';
     }
 
     final query = userQuestion?.trim().isNotEmpty == true
@@ -417,7 +417,7 @@ $dump
 
 User Question: "$query"
 
-Explain clearly and concisely in natural spoken English (2 to 3 sentences) what is on the screen and what the user can do next. Always address the user as "sir".
+Ekranda neler olduğunu ve kullanıcının bundan sonra neler yapabileceğini doğal, açık ve kısa bir Türkçeyle 2-3 cümlede anlat. Kullanıcıya saygılı hitap et.
 ''';
 
     try {
