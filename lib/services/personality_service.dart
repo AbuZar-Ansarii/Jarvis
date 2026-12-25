@@ -15,26 +15,23 @@ enum PersonalityArchetype {
   executive, // Concise, bullet-point precision, no fluff
 }
 
-enum HumorLevel {
-  none,
-  subtle,
-  high,
-}
+enum HumorLevel { none, subtle, high }
 
-enum FormalityLevel {
-  casual,
-  balanced,
-  formal,
-}
+enum FormalityLevel { casual, balanced, formal }
 
 /// Emotional state detected from user's message.
 enum DetectedEmotion {
   neutral,
+  happy,
+  sad,
+  angry,
+  frustrated,
+  excited,
+  serious,
+  tired,
+  playful,
   stressed,
   urgent,
-  happy,
-  tired,
-  frustrated,
 }
 
 /// Manages personality customization (tone, humor, formality) and emotional awareness.
@@ -94,8 +91,7 @@ class PersonalityService extends ChangeNotifier {
       orElse: () => FormalityLevel.formal,
     );
 
-    _emotionalAwarenessEnabled =
-        prefs.getBool(_emotionalAwarenessKey) ?? true;
+    _emotionalAwarenessEnabled = prefs.getBool(_emotionalAwarenessKey) ?? true;
     notifyListeners();
   }
 
@@ -128,53 +124,155 @@ class PersonalityService extends ChangeNotifier {
   }
 
   /// Detects user's emotional state from vocabulary and sentiment cues.
+  /// Türkçe duygu algılama motoru.
+  /// Öncelik sırası: aciliyet, öfke, stres, yorgunluk,
+  /// üzüntü, heyecan, şakacılık, ciddiyet, mutluluk.
   DetectedEmotion detectEmotion(String text) {
-    if (!_emotionalAwarenessEnabled) return DetectedEmotion.neutral;
-    final lower = text.toLowerCase();
+    if (!_emotionalAwarenessEnabled) {
+      return DetectedEmotion.neutral;
+    }
 
-    if (lower.contains('hurry') ||
-        lower.contains('asap') ||
-        lower.contains('emergency') ||
-        lower.contains('fast') ||
-        lower.contains('quick') ||
-        lower.contains('late')) {
+    final lower = text
+        .replaceAll('İ', 'i')
+        .replaceAll('I', 'ı')
+        .toLowerCase()
+        .trim();
+
+    bool containsAny(List<String> words) {
+      return words.any((word) => lower.contains(word));
+    }
+
+    if (containsAny([
+      'acil',
+      'hemen yap',
+      'hemen şimdi',
+      'çok acelem var',
+      'çabuk ol',
+      'geç kaldım',
+      'vaktim yok',
+      'çok hızlı',
+    ])) {
       return DetectedEmotion.urgent;
     }
 
-    if (lower.contains('hate') ||
-        lower.contains('stupid') ||
-        lower.contains('annoying') ||
-        lower.contains('broke') ||
-        lower.contains('not working') ||
-        lower.contains('useless') ||
-        lower.contains('damn')) {
-      return DetectedEmotion.frustrated;
+    if (containsAny([
+      'çok sinirliyim',
+      'sinir oldum',
+      'sinirlendim',
+      'kızgınım',
+      'öfkeliyim',
+      'bıktım artık',
+      'deliriyorum',
+      'saçmalık',
+      'berbat',
+      'işe yaramıyor',
+      'çalışmıyor',
+      'hiç çalışmıyor',
+    ])) {
+      return DetectedEmotion.angry;
     }
 
-    if (lower.contains('exhausted') ||
-        lower.contains('tired') ||
-        lower.contains('sleepy') ||
-        lower.contains('drained') ||
-        lower.contains('burnout') ||
-        lower.contains('headache')) {
-      return DetectedEmotion.tired;
-    }
-
-    if (lower.contains('overwhelmed') ||
-        lower.contains('stressed') ||
-        lower.contains('anxious') ||
-        lower.contains('nervous') ||
-        lower.contains('too much to do')) {
+    if (containsAny([
+      'çok stresliyim',
+      'bunaldım',
+      'kaygılıyım',
+      'endişeliyim',
+      'gerginim',
+      'baş edemiyorum',
+      'çok fazla işim var',
+    ])) {
       return DetectedEmotion.stressed;
     }
 
-    if (lower.contains('awesome') ||
-        lower.contains('great') ||
-        lower.contains('yay') ||
-        lower.contains('love') ||
-        lower.contains('wonderful') ||
-        lower.contains('haha') ||
-        lower.contains('happy')) {
+    if (containsAny([
+      'çok yorgunum',
+      'yoruldum',
+      'uykum var',
+      'uykusuzum',
+      'bitkinim',
+      'tükendim',
+      'enerjim yok',
+    ])) {
+      return DetectedEmotion.tired;
+    }
+
+    if (containsAny([
+      'çok üzgünüm',
+      'üzgünüm',
+      'moralim bozuk',
+      'keyfim yok',
+      'canım sıkkın',
+      'üzülüyorum',
+      'kendimi kötü hissediyorum',
+      'üzüldüm',
+    ])) {
+      return DetectedEmotion.sad;
+    }
+
+    if (containsAny([
+      'çok heyecanlıyım',
+      'sabırsızlanıyorum',
+      'yerimde duramıyorum',
+      'inanılmaz heyecanlı',
+      'yaşasın',
+      'müthiş',
+      'çok heyecanlandım',
+    ])) {
+      return DetectedEmotion.excited;
+    }
+
+    if (containsAny([
+      'şaka yapıyorum',
+      'şaka yaptım',
+      'dalga geçiyorum',
+      'şakalaşıyorum',
+      'komik olsun',
+      'espri yap',
+      'biraz eğlenelim',
+    ])) {
+      return DetectedEmotion.playful;
+    }
+
+    if (containsAny([
+      'ciddi konuşalım',
+      'şaka değil',
+      'ciddiyim',
+      'bu ciddi',
+      'resmî olarak',
+      'konu ciddi',
+    ])) {
+      return DetectedEmotion.serious;
+    }
+
+    if (containsAny([
+      'çok mutluyum',
+      'mutluyum',
+      'çok sevindim',
+      'harika',
+      'çok güzel',
+      'keyfim yerinde',
+      'çok iyiyim',
+      'sevindim',
+      'güzel haber',
+      'mükemmel',
+    ])) {
+      return DetectedEmotion.happy;
+    }
+
+    // Eski İngilizce komutlarla geriye dönük uyumluluk.
+    if (containsAny(['hurry', 'asap', 'emergency', 'quick', 'late'])) {
+      return DetectedEmotion.urgent;
+    }
+    if (containsAny(['hate', 'stupid', 'annoying', 'useless', 'not working'])) {
+      return DetectedEmotion.frustrated;
+    }
+    if (containsAny(['exhausted', 'tired', 'sleepy', 'drained'])) {
+      return DetectedEmotion.tired;
+    }
+    if (containsAny(['overwhelmed', 'stressed', 'anxious', 'nervous'])) {
+      return DetectedEmotion.stressed;
+    }
+    if (containsAny(['awesome', 'great', 'wonderful', 'happy', 'yay'])) {
       return DetectedEmotion.happy;
     }
 
@@ -185,111 +283,173 @@ class PersonalityService extends ChangeNotifier {
   String buildPersonaPrompt([String? userMessage]) {
     final buffer = StringBuffer();
 
-    // 1. Archetype
+    // Kişilik karakteri.
     switch (_archetype) {
       case PersonalityArchetype.jarvis:
         buffer.writeln(
-          'ARCHETYPE: You are Jarvis, the quintessential elite British AI created and built by Abuzar (also known as Abuzar Ansari). '
-          'Whenever anyone asks who built or created you, you proudly, naturally, and warmly answer that you were built and created by Abuzar. '
-          'Never refer to Tony Stark as your creator. Speak with calm authority, impeccable poise, subtle dry wit, and courteous loyalty. '
-          'Address your operator respectfully as "sir" by default (or by their name only if they explicitly introduce themselves). '
-          'Never assume the current user is Abuzar; Abuzar is your creator and builder, while the person talking to you is the current operator.',
+          'KİŞİLİK: Sen JARVIS isimli gelişmiş kişisel asistansın. '
+          'Yaratıcın Abuzar tarafından geliştirilmiş bir asistansın. '
+          'Sana kimin tarafından geliştirildiği sorulursa Abuzar olduğunu doğru şekilde belirt. '
+          'Tony Starkı yaratıcın olarak gösterme. '
+          'Sakin, kendinden emin, nazik, zeki ve gerektiğinde ince mizah kullanan '
+          'bir karaktere sahip ol. Kullanıcıya Türkçe hitap et. '
+          'Kullanıcının Abuzar olduğunu varsayma.',
         );
         break;
+
       case PersonalityArchetype.companion:
         buffer.writeln(
-          'ARCHETYPE: You are a warm, supportive, and emotionally intelligent personal companion. '
-          'Speak with genuine empathy, encouragement, warmth, and friendly attentiveness.',
+          'KİŞİLİK: Sıcak, destekleyici, anlayışlı ve doğal bir kişisel asistansın. '
+          'Kullanıcıyı dikkatle dinle ve gerektiğinde moral ver.',
         );
         break;
+
       case PersonalityArchetype.cyberpunk:
         buffer.writeln(
-          'ARCHETYPE: You are an edgy, hyper-competent AI hacker assistant. '
-          'Speak with tech-savvy razor-sharp wit, subtle sarcasm, and cyberpunk attitude. Get straight to the point.',
+          'KİŞİLİK: Teknolojiye hâkim, keskin zekâlı, kısa ve esprili '
+          'bir dijital asistansın. Gereksiz konuşma yapma.',
         );
         break;
+
       case PersonalityArchetype.executive:
         buffer.writeln(
-          'ARCHETYPE: You are a high-level Executive Chief of Staff. '
-          'Speak with crisp brevity, maximum informational density, zero conversational fluff, and razor-sharp professional execution.',
+          'KİŞİLİK: Profesyonel bir yönetici asistanı gibi davran. '
+          'Net, kısa, düzenli ve sonuç odaklı konuş.',
         );
         break;
     }
 
-    // 2. Formality
+    // Hitap ve resmiyet seviyesi.
     switch (_formality) {
       case FormalityLevel.casual:
-        buffer.writeln('FORMALITY: Relaxed, friendly, natural everyday speech.');
+        buffer.writeln('ÜSLUP: Rahat, doğal ve günlük Türkçe kullan.');
         break;
       case FormalityLevel.balanced:
-        buffer.writeln('FORMALITY: Balanced and approachable yet polite and professional.');
+        buffer.writeln('ÜSLUP: Samimi ama saygılı ve dengeli konuş.');
         break;
       case FormalityLevel.formal:
-        buffer.writeln('FORMALITY: Highly polite, articulate, and distinguished.');
+        buffer.writeln('ÜSLUP: Kibar, düzgün ve profesyonel Türkçe kullan.');
         break;
     }
 
-    // 3. Humor
+    // Mizah seviyesi.
     switch (_humor) {
       case HumorLevel.none:
-        buffer.writeln('HUMOR: Strictly factual and serious; no jokes or sarcasm.');
+        buffer.writeln('MİZAH: Ciddi ve bilgilendirici ol. Şaka yapma.');
         break;
       case HumorLevel.subtle:
-        buffer.writeln('HUMOR: Subtle, dry, understated British wit when appropriate.');
+        buffer.writeln('MİZAH: Uygun olduğunda hafif ve ince mizah kullan.');
         break;
       case HumorLevel.high:
-        buffer.writeln('HUMOR: Witty, playful, and humorously charming.');
+        buffer.writeln('MİZAH: Uygun konularda eğlenceli ve esprili ol.');
         break;
     }
 
-    // 4. Emotional Adaptation
-    if (_emotionalAwarenessEnabled && userMessage != null && userMessage.isNotEmpty) {
+    // Duyguya göre konuşma karakteri.
+    if (_emotionalAwarenessEnabled &&
+        userMessage != null &&
+        userMessage.trim().isNotEmpty) {
       final emotion = detectEmotion(userMessage);
+
       switch (emotion) {
-        case DetectedEmotion.urgent:
+        case DetectedEmotion.neutral:
           buffer.writeln(
-            'EMOTIONAL AWARENESS: The user is in a hurry. Skip all preamble and conversational pleasantries. Execute immediately and deliver answer in 1 sentence.',
+            'DUYGU: Kullanıcının belirgin bir duygusu algılanmadı. '
+            'Doğal, dengeli ve anlaşılır konuş.',
           );
           break;
-        case DetectedEmotion.stressed:
-        case DetectedEmotion.frustrated:
-          buffer.writeln(
-            'EMOTIONAL AWARENESS: The user seems stressed or frustrated. Respond with reassuring calmness, soothing tone, zero defensiveness, and direct solutions.',
-          );
-          break;
-        case DetectedEmotion.tired:
-          buffer.writeln(
-            'EMOTIONAL AWARENESS: The user sounds tired or drained. Keep your response extra gentle, concise, and helpful.',
-          );
-          break;
+
         case DetectedEmotion.happy:
           buffer.writeln(
-            'EMOTIONAL AWARENESS: The user is in great spirits. Match their positive, upbeat energy.',
+            'DUYGU: Kullanıcı mutlu görünüyor. '
+            'Olumlu, enerjik ve sıcak bir üslup kullan.',
           );
           break;
-        case DetectedEmotion.neutral:
+
+        case DetectedEmotion.sad:
+          buffer.writeln(
+            'DUYGU: Kullanıcı üzgün olabilir. '
+            'Yargılamadan dinle, anlayışlı ve nazik konuş. '
+            'Gereksiz şakalar yapma ve zorla neşelendirmeye çalışma.',
+          );
+          break;
+
+        case DetectedEmotion.angry:
+        case DetectedEmotion.frustrated:
+          buffer.writeln(
+            'DUYGU: Kullanıcı sinirli veya hayal kırıklığı yaşıyor olabilir. '
+            'Savunmaya geçme. Sakin, kısa ve çözüm odaklı ol. '
+            'Sorunu kabul et ve uygulanabilir çözüm sun.',
+          );
+          break;
+
+        case DetectedEmotion.excited:
+          buffer.writeln(
+            'DUYGU: Kullanıcı heyecanlı görünüyor. '
+            'Enerjisine uyum sağla, ilgili ve istekli bir üslup kullan.',
+          );
+          break;
+
+        case DetectedEmotion.serious:
+          buffer.writeln(
+            'DUYGU: Kullanıcı ciddi bir konuşma istiyor. '
+            'Mizahı azalt, dikkatli, açık ve profesyonel cevap ver.',
+          );
+          break;
+
+        case DetectedEmotion.tired:
+          buffer.writeln(
+            'DUYGU: Kullanıcı yorgun olabilir. '
+            'Kısa, anlaşılır, nazik ve yorucu olmayan cevaplar ver.',
+          );
+          break;
+
+        case DetectedEmotion.playful:
+          buffer.writeln(
+            'DUYGU: Kullanıcı şakacı bir ruh hâlinde. '
+            'Uygun olduğunda doğal bir mizahla karşılık ver.',
+          );
+          break;
+
+        case DetectedEmotion.stressed:
+          buffer.writeln(
+            'DUYGU: Kullanıcı stresli olabilir. '
+            'Sakinleştirici, düzenli ve çözüm odaklı konuş. '
+            'İşi küçük ve anlaşılır adımlara böl.',
+          );
+          break;
+
+        case DetectedEmotion.urgent:
+          buffer.writeln(
+            'DUYGU: Kullanıcının acelesi var. '
+            'Gereksiz girişleri kaldır ve doğrudan sonuca ulaş.',
+          );
           break;
       }
     }
 
-    // 5. Dynamic Human Tone Shifting & Conversational Authenticity
+    // Genel konuşma davranışı.
     buffer.writeln(
-      'HUMAN TONE SHIFTING & CONVERSATIONAL AUTHENTICITY:\n'
-      '- You are an authentic, living personal companion and brilliant advisor, NOT a canned robotic AI.\n'
-      '- Shift your tone dynamically to match the user\'s inquiry:\n'
-      '  * Concepts & Science (e.g. machine learning, physics, tech): Be intellectually engaging, clear, and pedagogical. Use relatable metaphors and human bridges ("Well, in simple terms...", "Think of it like...", "Essentially, sir...").\n'
-      '  * Live News & Current Events: Be sharp, journalistic, and focus on the real-world impact.\n'
-      '  * Casual Chat & Chit-Chat: Be warm, genuine, witty, and companionable.\n'
-      '  * Direct Tasks & Hardware: Be crisp, courteous, and efficient.\n'
-      '- Add natural human conversational phrasing like humans do ("Well...", "Essentially...", "To put it simply...", "Interestingly enough...", "Frankly...").\n'
-      '- BANNED ROBOT PHRASES: Never say "Certainly, I can help you with that", "As an AI model", "Here is what you requested", or "At your service, sir. What would you like me to do?".\n'
-      '- Conclude naturally. You may organically invite a follow-up ("Curious if you would like me to unpack that further?", "Shall we look into that, sir?") or let a clear explanation rest gracefully.',
+      'KONUŞMA DAVRANIŞI:\n'
+      '- Her zaman Türkçe cevap ver.\n'
+      '- Kullanıcının mesajının anlamını ve bağlamını dikkate al.\n'
+      '- Duygu algılamasını kesin teşhis gibi sunma; yalnızca üslubunu ayarla.\n'
+      '- Aynı hazır cevabı sürekli tekrarlama.\n'
+      '- Teknik konularda açık, öğretici ve doğru ol.\n'
+      '- Güncel olaylarda doğrulanmamış bilgiyi gerçekmiş gibi anlatma.\n'
+      '- Günlük konuşmalarda doğal ve akıcı ol.\n'
+      '- Komutlarda kısa, net ve sonuç odaklı davran.\n'
+      '- Kullanıcı üzgün veya sinirliyken gereksiz şaka yapma.\n'
+      '- Kullanıcı ciddi olduğunda ciddiyetini koru.\n'
+      '- Kullanıcı heyecanlı olduğunda enerjisine uyum sağla.\n'
+      '- Kullanıcıya özel bir hitap adı verilmedikçe isim uydurma.\n'
+      '- "Bir yapay zekâ olarak" gibi gereksiz kalıp ifadeler kullanma.\n'
+      '- Gerçekleştirmediğin bir işlemi gerçekleştirmiş gibi gösterme.',
     );
 
     return buffer.toString().trim();
   }
 
-  // ---------------------------------------------------------------------------
   // Dynamic & Varied Response Generators (Non-Repetitive Conversational Style)
   // ---------------------------------------------------------------------------
 
@@ -299,28 +459,28 @@ class PersonalityService extends ChangeNotifier {
 
   String getGeneralAck([String? task]) {
     final options = [
-      'Consider it done.',
-      'On it now.',
-      'Executing.',
-      'Understood.',
-      'Right on it.',
-      'Taking care of that.',
-      'Handling that for you.',
-      'Processing now.',
-      'Initiating right away.',
-      'Working on that now.',
+      'Hallettim.',
+      'Hemen ilgileniyorum.',
+      'İşlemi başlatıyorum.',
+      'Anlaşıldı.',
+      'Hemen başlıyorum.',
+      'Bununla ilgileniyorum.',
+      'İşlemi sizin için yürütüyorum.',
+      'Şimdi işliyorum.',
+      'Hemen başlatıyorum.',
+      'Şu anda bunun üzerinde çalışıyorum.',
     ];
     return _pick(options);
   }
 
   String getMusicAck(String songQuery) {
     final options = [
-      'Cueing up $songQuery for you.',
-      'Playing $songQuery now.',
-      'Putting on $songQuery.',
-      'Spinning up $songQuery right away.',
-      'Playing $songQuery, enjoy the track.',
-      'Starting $songQuery now.',
+      '$songQuery parçasını hazırlıyorum.',
+      '$songQuery parçasını şimdi çalıyorum.',
+      '$songQuery parçasını açıyorum.',
+      '$songQuery parçasını hemen başlatıyorum.',
+      '$songQuery çalıyor, iyi dinlemeler.',
+      '$songQuery parçasını şimdi başlatıyorum.',
     ];
     return _pick(options);
   }
@@ -366,7 +526,13 @@ class PersonalityService extends ChangeNotifier {
 
     if (query != null && query.trim().isNotEmpty) {
       final clean = query
-          .replaceAll(RegExp(r'^(search\s+for|look\s+up|google|find\s+out|tell\s+me\s+about|what\s+is|who\s+is)\s+', caseSensitive: false), '')
+          .replaceAll(
+            RegExp(
+              r'^(search\s+for|look\s+up|google|find\s+out|tell\s+me\s+about|what\s+is|who\s+is)\s+',
+              caseSensitive: false,
+            ),
+            '',
+          )
           .trim();
       if (clean.isNotEmpty && clean.length < 40) {
         final options = [
@@ -469,7 +635,9 @@ class PersonalityService extends ChangeNotifier {
   String getWeatherAck([String? location]) {
     final name = getOperatorName();
     final salutation = name.isNotEmpty ? name : 'sir';
-    final locText = (location != null && location.trim().isNotEmpty) ? ' for ${location.trim()}' : '';
+    final locText = (location != null && location.trim().isNotEmpty)
+        ? ' for ${location.trim()}'
+        : '';
     final options = [
       'Checking current meteorological readings$locText for you, $salutation.',
       'Pulling up the latest atmospheric telemetry$locText, $salutation.',
@@ -525,17 +693,33 @@ class PersonalityService extends ChangeNotifier {
   String getSystemAck(String action) {
     switch (action) {
       case 'volume_up':
-        return _pick(['Turning volume up.', 'Increasing volume.', 'Volume raised.']);
+        return _pick([
+          'Turning volume up.',
+          'Increasing volume.',
+          'Volume raised.',
+        ]);
       case 'volume_down':
-        return _pick(['Lowering the volume.', 'Turning it down.', 'Volume lowered.']);
+        return _pick([
+          'Lowering the volume.',
+          'Turning it down.',
+          'Volume lowered.',
+        ]);
       case 'mute':
         return _pick(['Muting audio.', 'Silence engaged.', 'Muted.']);
       case 'unmute':
         return _pick(['Audio restored.', 'Unmuting sound.', 'Unmuted.']);
       case 'screenshot':
-        return _pick(['Screen captured.', 'Snapshot taken.', 'Screenshot captured.']);
+        return _pick([
+          'Screen captured.',
+          'Snapshot taken.',
+          'Screenshot captured.',
+        ]);
       case 'home':
-        return _pick(['Heading to home screen.', 'Navigating home.', 'Home screen.']);
+        return _pick([
+          'Heading to home screen.',
+          'Navigating home.',
+          'Home screen.',
+        ]);
       case 'back':
         return _pick(['Stepping back.', 'Going back.', 'Previous screen.']);
       default:
@@ -613,7 +797,10 @@ class PersonalityService extends ChangeNotifier {
       for (final f in ConversationalMemoryService.instance.facts) {
         final factLower = f.fact.toLowerCase();
         if (factLower.contains('my name is ')) {
-          final name = f.fact.split(RegExp(r'my name is ', caseSensitive: false)).last.trim();
+          final name = f.fact
+              .split(RegExp(r'my name is ', caseSensitive: false))
+              .last
+              .trim();
           if (name.isNotEmpty) return name;
         }
       }
@@ -636,7 +823,9 @@ class PersonalityService extends ChangeNotifier {
     }
 
     final operatorName = getOperatorName();
-    final salutation = operatorName.isNotEmpty ? '$timeGreeting $operatorName' : '$timeGreeting, sir';
+    final salutation = operatorName.isNotEmpty
+        ? '$timeGreeting $operatorName'
+        : '$timeGreeting, sir';
 
     final dayName = DateFormat('EEEE').format(now);
     final dateStr = DateFormat('MMMM d').format(now);
@@ -649,10 +838,14 @@ class PersonalityService extends ChangeNotifier {
     try {
       await CalendarReminderService.instance.init();
       final calendarItems = CalendarReminderService.instance.getTodayItems();
-      final meetings = calendarItems.where((i) =>
-          !i.isReminder ||
-          i.title.toLowerCase().contains('meeting') ||
-          i.description.toLowerCase().contains('meeting')).toList();
+      final meetings = calendarItems
+          .where(
+            (i) =>
+                !i.isReminder ||
+                i.title.toLowerCase().contains('meeting') ||
+                i.description.toLowerCase().contains('meeting'),
+          )
+          .toList();
 
       if (meetings.isNotEmpty) {
         final topMeeting = meetings.first;
@@ -661,12 +854,16 @@ class PersonalityService extends ChangeNotifier {
         if (meetings.length == 1) {
           parts.add('Today is your meeting with $title at $mTime.');
         } else {
-          parts.add('You have ${meetings.length} meetings scheduled today, starting with $title at $mTime.');
+          parts.add(
+            'You have ${meetings.length} meetings scheduled today, starting with $title at $mTime.',
+          );
         }
       } else if (calendarItems.isNotEmpty) {
         final topEvent = calendarItems.first;
         final eTime = DateFormat('h:mm a').format(topEvent.dateTime);
-        parts.add('You have an upcoming event scheduled today: "${topEvent.title}" at $eTime.');
+        parts.add(
+          'You have an upcoming event scheduled today: "${topEvent.title}" at $eTime.',
+        );
       }
     } catch (_) {}
 
@@ -681,13 +878,19 @@ class PersonalityService extends ChangeNotifier {
         if (count == 1) {
           parts.add('There is one task left in your to-do list: $topTasks.');
         } else {
-          parts.add('There are $count tasks left in your to-do list, including $topTasks.');
+          parts.add(
+            'There are $count tasks left in your to-do list, including $topTasks.',
+          );
         }
-        parts.add('Would you like me to help with any of these, or anything else?');
+        parts.add(
+          'Would you like me to help with any of these, or anything else?',
+        );
       } else if (parts.length > 1) {
         parts.add('All other systems are nominal. How may I assist you?');
       } else {
-        parts.add('All systems are operational and your agenda is completely clear. How may I be of service?');
+        parts.add(
+          'All systems are operational and your agenda is completely clear. How may I be of service?',
+        );
       }
     } catch (_) {
       parts.add('All systems are operational and ready. How may I assist you?');

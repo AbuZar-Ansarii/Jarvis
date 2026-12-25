@@ -236,6 +236,30 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
               SafeArea(
                 child: Column(
                   children: [
+                    // Main JARVIS identity
+                    const SizedBox(height: 8),
+                    Text(
+                      'J.A.R.V.I.S.',
+                      style: TextStyle(
+                        color: themeColor,
+                        fontSize: 25,
+                        fontWeight: FontWeight.w300,
+                        letterSpacing: 5,
+                        shadows: [
+                          Shadow(color: themeColor.withValues(alpha: 0.8), blurRadius: 18),
+                        ],
+                      ),
+                    ),
+                    Text(
+                      'JUST A RATHER VERY INTELLIGENT SYSTEM',
+                      style: TextStyle(
+                        color: themeColor.withValues(alpha: 0.65),
+                        fontSize: 7,
+                        letterSpacing: 1.5,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+
                     // Top status badge (listening / computing / executing)
                     _buildDynamicStatusPill(),
 

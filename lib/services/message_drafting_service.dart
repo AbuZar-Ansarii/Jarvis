@@ -29,11 +29,11 @@ class MessageDraftingService {
     String tone = 'friendly and professional',
   }) async {
     final aiPrompt = '''
-You are an expert communication assistant.
-Draft a concise, natural message based on this request:
+Sen profesyonel bir mesaj yazma asistanısın.
+Bu isteğe göre kısa ve doğal bir mesaj hazırla:
 "$prompt"
 Tone requirement: $tone.
-Write ONLY the exact message text to be sent — no greeting to the user, no explanations, no quotation marks.
+Yalnızca gönderilecek mesajı yaz. Açıklama, ek hitap veya tırnak işareti kullanma. Kullanıcı başka bir dil istemedikçe Türkçe yaz.
 ''';
 
     try {

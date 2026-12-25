@@ -37,17 +37,17 @@ class RoutineAutomationService {
     final todoBriefing = TodoService.instance.getPendingTasksSpoken();
 
     // 4. Compile articulate morning briefing
-    final buffer = StringBuffer('Good morning, sir. Welcome to a brand new day. ');
-    buffer.write('It is currently $dt. ');
+    final buffer = StringBuffer('Günaydın efendim. Yeni bir güne hoş geldiniz. ');
+    buffer.write('Şu an saat $dt. ');
     if (battLevel >= 0) {
-      buffer.write('Your device is at $battLevel% battery. ');
+      buffer.write('Cihazınızın pil seviyesi yüzde $battLevel. ');
     }
     if (weatherText.isNotEmpty && !weatherText.contains('Unable to retrieve')) {
-      buffer.write('Outside conditions: $weatherText. ');
+      buffer.write('Dışarıdaki hava durumu: $weatherText. ');
     }
     buffer.write('$calBriefing ');
     buffer.write('$todoBriefing ');
-    buffer.write('All systems are primed and at your disposal. What shall we conquer first, sir?');
+    buffer.write('Bütün sistemler hazır. Önce hangi işe başlayalım efendim?');
 
     return buffer.toString();
   }
@@ -64,12 +64,12 @@ class RoutineAutomationService {
     // 2. Review today's accomplishments
     final completedTodos = TodoService.instance.completedItems.length;
 
-    final buffer = StringBuffer('Good evening, sir. Commencing Night Protocol. ');
-    buffer.write('I have dimmed your display, silenced high-volume notifications, and prepared your device for sleep. ');
+    final buffer = StringBuffer('İyi akşamlar efendim. Gece hazırlıklarını başlatıyorum. ');
+    buffer.write('Ekran parlaklığını azalttım, yüksek sesli bildirimleri susturdum ve cihazınızı dinlenmeye hazırladım. ');
     if (completedTodos > 0) {
       buffer.write('You completed $completedTodos ${completedTodos == 1 ? 'task' : 'tasks'} today — an excellent effort. ');
     }
-    buffer.write('Rest well, sir. I will remain on quiet standby watching over your systems until dawn.');
+    buffer.write('İyi dinlenmeler efendim. Sabah olana kadar sessiz bekleme modunda kalacağım.');
 
     return buffer.toString();
   }
