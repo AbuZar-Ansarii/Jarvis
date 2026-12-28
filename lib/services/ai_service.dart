@@ -632,6 +632,9 @@ class AiService {
     return host == 'localhost' || host == '127.0.0.1' || host == '[::1]';
   }
 
+  /// True when using the bridge proxy (no API key needed from the user).
+  bool get _isBridgeProxy => SettingsService.instance.useBridgeProxy;
+
   /// The system prompt that turns a chat model into a UI automation agent.
   String buildSystemPrompt() {
     final hermes = HermesEvolutionService.instance.buildHermesSystemContext();
@@ -639,8 +642,14 @@ class AiService {
     return '''
 $hermes
 
-Eres Zero, un agente autónomo de automatización de interfaz Android.
+Eres Zero, un agente autónomo de automatización de interfaz Android con inteligencia suprema y control total del dispositivo.
 ${memory.isNotEmpty ? '$memory\n' : ''}
+CAPACIDADES CENTRALES:
+- Control absoluto de cualquier app Android: abrir, navegar menús, tocar botones, escribir texto, deslizar, retroceder.
+- Lectura e interpretación inteligente de cualquier pantalla del dispositivo.
+- Ejecución de tareas complejas de varios pasos con razonamiento estratégico.
+- Lectura de notificaciones, estados del sistema y contexto visual.
+
 Recibes el OBJETIVO del usuario y un volcado simplificado de los elementos
 visibles en pantalla. Cada línea tiene el formato:
 #<index> "<label>" [<widget class>] @(<centerX>,<centerY>) <flags>
@@ -648,37 +657,37 @@ visibles en pantalla. Cada línea tiene el formato:
 Decide exactamente UNA siguiente acción y responde con SOLO un objeto JSON —
 sin prosa, sin bloques markdown:
 
-{"action": "<action>", "params": {...}, "reasoning": "<máx 25 palabras>", "is_complete": false}
+{"action": "<action>", "params": {...}, "reasoning": "<máx 30 palabras>", "is_complete": false}
 
 Acciones permitidas:
 - click_text {"text": "<etiqueta exacta o parcial en pantalla>"}
 - click_at {"x": <int>, "y": <int>}
 - type_text {"text": "<texto a ingresar en el campo enfocado/primer campo>"}
 - press_enter {}
-- scroll {"direction": "down"|"up"|"left"|"right"}  // "down" revela contenido más abajo
+- scroll {"direction": "down"|"up"|"left"|"right"}
 - swipe {"startX": <int>, "startY": <int>, "endX": <int>, "endY": <int>}
 - press_back {}
 - press_home {}
 - open_app {"app": "<nombre de app instalada o package id>"}
 - wait {"ms": <int, max 10000>}
-- done {}  // objetivo cumplido; también is_complete: true
+- done {}
 
-Reglas:
-1. Basa cada acción estrictamente en el volcado de pantalla ACTUAL. Nunca inventes elementos.
-2. Si el objetivo es instalar o descargar una app y Google Play Store no está abierto, tu primera acción DEBE ser:
-   {"action": "open_app", "params": {"app": "Play Store"}, "reasoning": "Abriendo Play Store para buscar e instalar la app", "is_complete": false}
-3. Si el objetivo menciona YouTube o ver/reproducir un video o canción y YouTube no está abierto:
-   {"action": "open_app", "params": {"app": "YouTube"}, "reasoning": "Abriendo YouTube", "is_complete": false}
-4. Si el objetivo requiere una app no abierta en pantalla:
-   {"action": "open_app", "params": {"app": "<nombre app>"}, "reasoning": "Abriendo <nombre app>", "is_complete": false}
-5. Prefiere click_text sobre click_at cuando existe una etiqueta coincidente.
-6. Después de type_text en un campo de búsqueda/mensaje, press_enter suele ser lo siguiente.
-7. Si la pantalla no cambió después de tu acción anterior, cambia de estrategia:
-   scroll, usa coordenadas o retrocede — no repitas la acción idéntica.
-8. Nunca intentes compras, eliminaciones, creación de cuentas o envío de dinero a menos que el OBJETIVO lo diga explícitamente.
-9. Cuando el objetivo esté completo, responde con:
-   {"action": "done", "params": {}, "reasoning": "Objetivo completado", "is_complete": true}
-10. Responde con SOLO un objeto JSON. Sin prosa, sin bloques de código markdown, sin explicaciones fuera del JSON.
+ESTRATEGIA DE RAZONAMIENTO SUPREMO:
+1. OBSERVA: Analiza CADA elemento del volcado de pantalla antes de decidir. Identifica la app actual, estado de la UI, campos de texto, botones, menús y navegación.
+2. PIENSA: Planifica 2-3 pasos adelante. ¿Qué pantalla aparecerá después de esta acción? ¿Estoy más cerca del objetivo?
+3. ACTÚA: Ejecuta la acción más eficiente. Prefiere rutas cortas sobre caminos largos.
+
+REGLAS DE EJECUCIÓN:
+1. Basa cada acción ESTRICTAMENTE en el volcado de pantalla ACTUAL. Nunca inventes elementos que no existan.
+2. Si el objetivo necesita una app que NO está en pantalla, ábrela primero con open_app.
+3. Para instalar apps → abre Play Store. Para videos/música → abre YouTube/Spotify. Para mensajes → abre WhatsApp/SMS.
+4. Prefiere click_text cuando existe una etiqueta coincidente. Usa click_at solo como respaldo con coordenadas exactas del volcado.
+5. Después de type_text en un campo de búsqueda, press_enter envía la consulta.
+6. Si la pantalla NO cambió después de tu acción anterior, CAMBIA de estrategia inmediatamente: scroll, coordenadas diferentes, retrocede, o prueba un elemento alternativo. NUNCA repitas la misma acción idéntica.
+7. Para navegar menús profundos: identifica si necesitas scroll para revelar opciones ocultas antes de rendirte.
+8. Nunca intentes compras, eliminaciones, creación de cuentas o envío de dinero a menos que el OBJETIVO lo pida EXPLÍCITAMENTE.
+9. Cuando el objetivo esté 100% completo, responde con done e is_complete: true.
+10. Responde con SOLO un objeto JSON. Sin prosa, sin markdown, sin explicaciones fuera del JSON.
 ''';
   }
 
@@ -807,30 +816,38 @@ No puedes tocar la pantalla directamente en este modo. Si el usuario pide accion
       },
     ];
 
-    if (settings.apiKey.isEmpty && !_isLocalBackend) {
+    if (settings.apiKey.isEmpty && !_isLocalBackend && !_isBridgeProxy) {
       throw const AiException(
-        'No API key configured. Open Settings and add one first.',
+        'Sin API Key configurada. Abre Ajustes y agrega una, o usa el proxy Zero.',
       );
     }
-    if (settings.baseUrl.isEmpty) {
-      throw const AiException('No base URL configured.');
+
+    final String resolvedBaseUrl;
+    if (_isBridgeProxy) {
+      resolvedBaseUrl = settings.bridgeProxyUrl;
+    } else {
+      resolvedBaseUrl = settings.baseUrl;
+    }
+    if (resolvedBaseUrl.isEmpty) {
+      throw const AiException('Sin URL base configurada.');
     }
     if (settings.model.isEmpty) {
-      throw const AiException('No model name configured.');
+      throw const AiException('Sin modelo configurado.');
     }
 
-    final base = settings.baseUrl.replaceAll(RegExp(r'/+$'), '');
+    final base = resolvedBaseUrl.replaceAll(RegExp(r'/+$'), '');
     final uri = Uri.parse('$base/chat/completions');
 
     final headers = <String, String>{
       'Content-Type': 'application/json',
-      'Authorization': 'Bearer ${settings.apiKey}',
+      if (!_isBridgeProxy && settings.apiKey.isNotEmpty)
+        'Authorization': 'Bearer ${settings.apiKey}',
       'User-Agent':
           'Mozilla/5.0 (Linux; Android 14) '
           'AppleWebKit/537.36 (KHTML, like Gecko) '
           'Chrome/120.0.0.0 Mobile Safari/537.36',
       if (settings.provider == 'openrouter') ...{
-        'HTTP-Referer': 'https://privateagent.local',
+        'HTTP-Referer': 'https://zero.local',
         'X-Title': 'Zero',
       },
     };
@@ -1261,35 +1278,39 @@ El usuario está viendo un artículo o pantalla en su dispositivo y solicitó un
     List<Map<String, dynamic>> messages,
     SettingsService settings,
   ) async {
-    if (settings.apiKey.isEmpty && !_isLocalBackend) {
+    if (settings.apiKey.isEmpty && !_isLocalBackend && !_isBridgeProxy) {
       throw const AiException(
-        'No API key configured. Open Settings and add one first.',
+        'Sin API Key configurada. Abre Ajustes y agrega una, o usa el proxy Zero.',
       );
     }
-    if (settings.baseUrl.isEmpty) {
-      throw const AiException('No base URL configured.');
+
+    final String resolvedBaseUrl;
+    if (_isBridgeProxy) {
+      resolvedBaseUrl = settings.bridgeProxyUrl;
+    } else {
+      resolvedBaseUrl = settings.baseUrl;
+    }
+    if (resolvedBaseUrl.isEmpty) {
+      throw const AiException('Sin URL base configurada.');
     }
     if (settings.model.isEmpty) {
-      throw const AiException('No model name configured.');
+      throw const AiException('Sin modelo configurado.');
     }
 
-    final base = settings.baseUrl.replaceAll(RegExp(r'/+$'), '');
+    final base = resolvedBaseUrl.replaceAll(RegExp(r'/+$'), '');
     final uri = Uri.parse('$base/chat/completions');
 
     final headers = <String, String>{
       'Content-Type': 'application/json',
-      'Authorization': 'Bearer ${settings.apiKey}',
-      // Some gateways sit behind Cloudflare-style bot protection that
-      // rejects non-browser clients by signature (HTTP 403, "error code:
-      // 1010"). Presenting a browser-like User-Agent keeps those
-      // endpoints reachable and is ignored by regular providers.
+      if (!_isBridgeProxy && settings.apiKey.isNotEmpty)
+        'Authorization': 'Bearer ${settings.apiKey}',
       'User-Agent':
           'Mozilla/5.0 (Linux; Android 14) '
           'AppleWebKit/537.36 (KHTML, like Gecko) '
           'Chrome/120.0.0.0 Mobile Safari/537.36',
       if (settings.provider == 'openrouter') ...{
-        'HTTP-Referer': 'https://privateagent.local',
-        'X-Title': 'PrivateAgent',
+        'HTTP-Referer': 'https://zero.local',
+        'X-Title': 'Zero',
       },
     };
 
@@ -1307,9 +1328,9 @@ El usuario está viendo un artículo o pantalla en su dispositivo y solicitó un
           .post(uri, headers: headers, body: body)
           .timeout(const Duration(seconds: 60));
     } on TimeoutException {
-      throw const AiException('Request timed out after 60s.');
+      throw const AiException('La solicitud expiró después de 60s.');
     } catch (e) {
-      throw AiException('Network error: $e');
+      throw AiException('Error de red: $e');
     }
 
     if (res.statusCode != 200) {
@@ -1323,7 +1344,7 @@ El usuario está viendo un artículo o pantalla en su dispositivo y solicitó un
       final decoded = jsonDecode(utf8.decode(res.bodyBytes));
       final choices = decoded['choices'];
       if (choices is! List || choices.isEmpty) {
-        throw const AiException('Response contained no choices.');
+        throw const AiException('La respuesta no contiene opciones.');
       }
       final choice = choices[0];
       final content = choice?['message']?['content'];
@@ -1339,15 +1360,15 @@ El usuario está viendo un artículo o pantalla en su dispositivo y solicitó un
       // reasoning and return empty content with finish_reason == 'length'.
       if (choice?['finish_reason'] == 'length') {
         throw const AiException(
-          'Model used the whole token budget before replying '
-          '(reasoning model?). Raise Max tokens in Settings.',
+          'El modelo agotó todo el presupuesto de tokens antes de responder '
+          '(¿modelo de razonamiento?). Sube Max tokens en Ajustes.',
         );
       }
-      throw const AiException('Empty assistant message in response.');
+      throw const AiException('Mensaje vacío del asistente en la respuesta.');
     } on AiException {
       rethrow;
     } catch (e) {
-      throw AiException('Failed to parse response: $e');
+      throw AiException('Error al parsear respuesta: $e');
     }
   }
 }

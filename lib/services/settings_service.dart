@@ -42,9 +42,19 @@ class SettingsService extends ChangeNotifier {
   // AI provider
   // ------------------------------------------------------------------
 
+  /// Default bridge proxy URL — users deploy their own Cloudflare Worker
+  /// so the app works out of the box without any API key.
+  static const String defaultBridgeProxyUrl =
+      'https://zero-proxy.TU-USUARIO.workers.dev';
+
   /// Well-known OpenAI-compatible providers.
   static const Map<String, ({String label, String baseUrl, String model})>
   providers = {
+    'bridge': (
+      label: 'Zero Proxy (sin API Key)',
+      baseUrl: '',
+      model: 'gemini-2.5-flash',
+    ),
     'deepseek': (
       label: 'DeepSeek',
       baseUrl: 'https://api.deepseek.com/v1',
@@ -78,7 +88,18 @@ class SettingsService extends ChangeNotifier {
     'custom': (label: 'Custom (OpenAI-compatible)', baseUrl: '', model: ''),
   };
 
-  String get provider => _prefs?.getString('ai_provider') ?? 'deepseek';
+  /// Whether the app uses the bridge proxy (no API key needed).
+  bool get useBridgeProxy => provider == 'bridge';
+
+  /// The bridge proxy URL (Cloudflare Worker endpoint).
+  String get bridgeProxyUrl =>
+      _prefs?.getString('bridge_proxy_url') ?? defaultBridgeProxyUrl;
+  Future<void> setBridgeProxyUrl(String value) async {
+    await _prefs?.setString('bridge_proxy_url', value.trim());
+    notifyListeners();
+  }
+
+  String get provider => _prefs?.getString('ai_provider') ?? 'bridge';
   Future<void> setProvider(String value) async {
     await _prefs?.setString('ai_provider', value);
     final preset = providers[value];
