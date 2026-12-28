@@ -93,7 +93,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             ),
             const SizedBox(width: 10),
             const Text(
-              'J.A.R.V.I.S.',
+              'Z E R O',
               style: TextStyle(
                 fontWeight: FontWeight.w800,
                 letterSpacing: 1.2,
@@ -105,13 +105,16 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 36),
         children: [
-          _sectionTitle('JARVIS Screen (HUD Visual Style)'),
+          _sectionTitle('Nombre del Operador'),
+          _operatorNameCard(theme),
+          const SizedBox(height: 20),
+          _sectionTitle('Pantalla Zero (Estilo Visual HUD)'),
           _screenStyleCard(theme),
           const SizedBox(height: 20),
-          _sectionTitle('Always-On Voice & Speech Synthesis'),
+          _sectionTitle('Voz Siempre Activa y Síntesis de Voz'),
           _voiceCard(theme),
           const SizedBox(height: 20),
-          _sectionTitle('Personality & Emotional Intelligence'),
+          _sectionTitle('Personalidad e Inteligencia Emocional'),
           _personalityCard(theme),
           const SizedBox(height: 20),
           _sectionTitle('Self-Evolving Workflows (Hermes Engine)'),
@@ -126,7 +129,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
           _sectionTitle('📁 Direct Storage & System Telemetry (No UI Taps)'),
           _directToolsCard(theme),
           const SizedBox(height: 20),
-          _sectionTitle('👁️ "Jarvis Eye" — Multimodal Camera Perception'),
+          _sectionTitle('👁️ "Zero Eye" — Percepción Visual Multimodal'),
           _jarvisEyeCard(theme),
           const SizedBox(height: 20),
           _sectionTitle('🚀 Stark Superpowers & Cyber Suite'),
@@ -144,7 +147,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
           _sectionTitle('🗣️ Proactive Autonomous Voice & Scheduled Nudges'),
           _proactiveVoiceCard(theme),
           const SizedBox(height: 20),
-          _sectionTitle('Memory & Privacy Governance'),
+          _sectionTitle('Memoria y Gobernanza de Privacidad'),
           _privacyCard(theme),
           const SizedBox(height: 20),
           _sectionTitle('Hermes Self-Evolving Context (SOUL, USER, AGENT)'),
@@ -168,7 +171,69 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
       );
 
   // ---------------------------------------------------------------------------
-  // 0. JARVIS Screen (Visual Style) Card
+  // Operator Name Card
+  // ---------------------------------------------------------------------------
+  Widget _operatorNameCard(ThemeData theme) {
+    final controller = TextEditingController(text: _settings.operatorName);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.person_outline, color: theme.colorScheme.primary, size: 20),
+                const SizedBox(width: 8),
+                Text('¿Cómo quieres que Zero te llame?',
+                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Zero usará este nombre para dirigirse a ti. Por defecto: "Jefe".',
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: controller,
+              decoration: InputDecoration(
+                hintText: 'Jefe',
+                prefixIcon: const Icon(Icons.badge_outlined),
+                suffixIcon: IconButton(
+                  icon: const Icon(Icons.check_circle_outline),
+                  onPressed: () async {
+                    final value = controller.text.trim();
+                    await _settings.setOperatorName(value.isEmpty ? 'Jefe' : value);
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Zero te llamará "${_settings.operatorName}"')),
+                      );
+                      setState(() {});
+                    }
+                  },
+                ),
+                border: const OutlineInputBorder(),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              ),
+              onSubmitted: (value) async {
+                await _settings.setOperatorName(value.trim().isEmpty ? 'Jefe' : value.trim());
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Zero te llamará "${_settings.operatorName}"')),
+                  );
+                  setState(() {});
+                }
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // 0. Zero Screen (Visual Style) Card
   // ---------------------------------------------------------------------------
   Widget _screenStyleCard(ThemeData theme) {
     final currentStyle = _settings.jarvisScreenStyle;

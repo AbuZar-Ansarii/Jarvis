@@ -82,7 +82,7 @@ class JarvisIntent {
         lower.contains('what do you see')) {
       return JarvisIntent(
         type: JarvisIntentType.vision,
-        spoken: 'Jarvis Eye optical sensors active, sir.',
+        spoken: 'Sensores ópticos de Zero activos.',
         toolArg: command,
       );
     }
@@ -96,7 +96,7 @@ class JarvisIntent {
         lower.startsWith('run macro')) {
       return JarvisIntent(
         type: JarvisIntentType.macro,
-        spoken: 'Accessing autonomous macro recorder, sir.',
+        spoken: 'Accediendo al grabador autónomo de macros.',
         toolArg: command,
       );
     }
@@ -113,7 +113,7 @@ class JarvisIntent {
         lower.contains('desk lamp')) {
       return JarvisIntent(
         type: JarvisIntentType.smartHome,
-        spoken: 'Accessing smart home and IoT telemetry, sir.',
+        spoken: 'Accediendo a telemetría de hogar inteligente e IoT.',
         toolArg: command,
       );
     }
@@ -126,7 +126,7 @@ class JarvisIntent {
         lower.contains('travel time')) {
       return JarvisIntent(
         type: JarvisIntentType.commute,
-        spoken: 'Analyzing traffic conditions and commute routes, sir.',
+        spoken: 'Analizando condiciones de tráfico y rutas.',
         toolArg: command,
       );
     }
@@ -152,8 +152,8 @@ class JarvisIntent {
       return JarvisIntent(
         type: JarvisIntentType.workflow,
         spoken: isDisarm
-            ? 'Standing down Sentry Protocol, sir. Security watchdog disarmed.'
-            : 'Sentry Protocol active, sir. Motion sensors armed. Security perimeter established.',
+            ? 'Desactivando Protocolo Centinela. Vigilancia de seguridad desarmada.'
+            : 'Protocolo Centinela activo. Sensores de movimiento armados. Perímetro de seguridad establecido.',
         toolArg: isDisarm ? 'sentry_disarm' : 'sentry_arm',
       );
     }
@@ -168,8 +168,8 @@ class JarvisIntent {
       return JarvisIntent(
         type: JarvisIntentType.airGestures,
         spoken: isOff
-            ? 'Air gesture sensors disengaged, sir.'
-            : 'Zero-touch air gestures engaged, sir. Proximity sensors active.',
+            ? 'Sensores de gestos aéreos desactivados.'
+            : 'Gestos aéreos sin contacto activados. Sensores de proximidad activos.',
         toolArg: command,
       );
     }
@@ -183,7 +183,7 @@ class JarvisIntent {
         lower.contains('charging speed')) {
       return JarvisIntent(
         type: JarvisIntentType.chargingTelemetry,
-        spoken: 'Accessing Arc Reactor charging telemetry, sir.',
+        spoken: 'Accediendo a telemetría de carga del Arc Reactor.',
         toolArg: command,
       );
     }
@@ -196,7 +196,7 @@ class JarvisIntent {
         lower.contains('diplomat translator')) {
       return JarvisIntent(
         type: JarvisIntentType.polyglotDiplomat,
-        spoken: 'Polyglot Diplomat initialized, sir.',
+        spoken: 'Diplomático Políglota inicializado.',
         toolArg: command,
       );
     }
@@ -208,7 +208,7 @@ class JarvisIntent {
         lower.contains('emergency lockdown')) {
       return JarvisIntent(
         type: JarvisIntentType.codeBlack,
-        spoken: 'Code Black deceptive lockout protocol engaging, sir.',
+        spoken: 'Protocolo Code Black de bloqueo engañoso activándose.',
         toolArg: command,
       );
     }
@@ -221,7 +221,7 @@ class JarvisIntent {
       final isOff = lower.contains('hide') || lower.contains('close') || lower.contains('stop') || lower.contains('dismiss');
       return JarvisIntent(
         type: JarvisIntentType.floatingCopilot,
-        spoken: isOff ? 'Floating co-pilot dismissed, sir.' : 'Holographic floating co-pilot active, sir.',
+        spoken: isOff ? 'Co-piloto flotante desactivado.' : 'Co-piloto flotante holográfico activo.',
         toolArg: command,
       );
     }
@@ -236,7 +236,7 @@ class JarvisIntent {
         lower.contains('satellite pass')) {
       return JarvisIntent(
         type: JarvisIntentType.airspaceRadar,
-        spoken: 'Scanning regional airspace and orbital tracking feeds, sir.',
+        spoken: 'Escaneando espacio aéreo regional y feeds de rastreo orbital.',
         toolArg: command,
       );
     }
@@ -248,7 +248,7 @@ class JarvisIntent {
         (lower.contains(' and ') && (lower.contains('remind') || lower.contains('schedule')) && (lower.contains('draft') || lower.contains('whatsapp') || lower.contains('todo') || lower.contains('calculate')))) {
       return JarvisIntent(
         type: JarvisIntentType.multiTaskDump,
-        spoken: 'Deconstructing chaotic multi-task dump into parallel directives, sir.',
+        spoken: 'Deconstruyendo volcado multitarea en directivas paralelas.',
         toolArg: command,
       );
     }
@@ -264,7 +264,7 @@ class JarvisIntent {
         lower.contains('analyze circuit')) {
       return JarvisIntent(
         type: JarvisIntentType.opticalSolver,
-        spoken: 'Real-time optical HUD solver active, sir.',
+        spoken: 'Solucionador óptico en tiempo real activo.',
         toolArg: command,
       );
     }
@@ -279,7 +279,7 @@ class JarvisIntent {
         lower.contains('port scan')) {
       return JarvisIntent(
         type: JarvisIntentType.networkAudit,
-        spoken: 'Initiating tactical network cyber security audit, sir.',
+        spoken: 'Iniciando auditoría táctica de ciberseguridad de red.',
         toolArg: command,
       );
     }
@@ -291,7 +291,7 @@ class JarvisIntent {
         lower.contains('morning routine')) {
       return const JarvisIntent(
         type: JarvisIntentType.routine,
-        spoken: 'Good morning, sir. Preparing your morning briefing now.',
+        spoken: 'Buenos días. Preparando tu briefing matutino.',
         toolArg: 'morning',
       );
     }
@@ -305,7 +305,7 @@ class JarvisIntent {
         !lower.contains('story')) {
       return const JarvisIntent(
         type: JarvisIntentType.routine,
-        spoken: 'Initiating Night Protocol for you now, sir.',
+        spoken: 'Iniciando Protocolo Nocturno.',
         toolArg: 'evening',
       );
     }
@@ -319,7 +319,7 @@ class JarvisIntent {
         lower.contains('btc price')) {
       return JarvisIntent(
         type: JarvisIntentType.finance,
-        spoken: 'Scanning financial markets and cryptocurrency telemetry, sir.',
+        spoken: 'Escaneando mercados financieros y telemetría de criptomonedas.',
         toolArg: command,
       );
     }
@@ -333,7 +333,7 @@ class JarvisIntent {
         lower.contains('premier league')) {
       return JarvisIntent(
         type: JarvisIntentType.sports,
-        spoken: 'Checking sports feeds and match fixtures, sir.',
+        spoken: 'Consultando feeds deportivos y calendarios de partidos.',
         toolArg: command,
       );
     }
@@ -349,7 +349,7 @@ class JarvisIntent {
         lower.contains('pending tasks')) {
       return JarvisIntent(
         type: JarvisIntentType.todo,
-        spoken: 'Accessing your task agenda, sir.',
+        spoken: 'Accediendo a tu agenda de tareas.',
         toolArg: command,
       );
     }
@@ -363,7 +363,7 @@ class JarvisIntent {
         lower.contains('what did i note')) {
       return JarvisIntent(
         type: JarvisIntentType.notes,
-        spoken: 'Accessing your personal knowledge base, sir.',
+        spoken: 'Accediendo a tu base de conocimiento personal.',
         toolArg: command,
       );
     }
@@ -377,7 +377,7 @@ class JarvisIntent {
         lower.contains('reminder for')) {
       return JarvisIntent(
         type: JarvisIntentType.calendar,
-        spoken: 'Accessing your calendar schedule and reminders, sir.',
+        spoken: 'Accediendo a tu calendario y recordatorios.',
         toolArg: command,
       );
     }
@@ -391,7 +391,7 @@ class JarvisIntent {
         lower.contains('summarize email')) {
       return JarvisIntent(
         type: JarvisIntentType.email,
-        spoken: 'Accessing email stream, sir.',
+        spoken: 'Accediendo al flujo de correo electrónico.',
         toolArg: command,
       );
     }
@@ -409,7 +409,7 @@ class JarvisIntent {
         lower.startsWith('text to ')) {
       return JarvisIntent(
         type: JarvisIntentType.message,
-        spoken: 'Accessing communications telemetry, sir.',
+        spoken: 'Accediendo a telemetría de comunicaciones.',
         toolArg: command,
       );
     }
@@ -422,7 +422,7 @@ class JarvisIntent {
         lower.contains('what do you see')) {
       return JarvisIntent(
         type: JarvisIntentType.vision,
-        spoken: 'Observing your active screen display now, sir.',
+        spoken: 'Observando tu pantalla activa ahora.',
         toolArg: command,
       );
     }
@@ -434,7 +434,7 @@ class JarvisIntent {
         lower.contains('plan and book')) {
       return JarvisIntent(
         type: JarvisIntentType.multistep,
-        spoken: 'Initiating multi-step executive planning sequence, sir.',
+        spoken: 'Iniciando secuencia de planificación ejecutiva multi-paso.',
         toolArg: command,
       );
     }
@@ -446,7 +446,7 @@ class JarvisIntent {
         lower.contains('breaking news')) {
       return const JarvisIntent(
         type: JarvisIntentType.news,
-        spoken: 'Accessing live breaking news channels, sir.',
+        spoken: 'Accediendo a canales de noticias en vivo.',
       );
     }
 
@@ -460,28 +460,28 @@ class JarvisIntent {
       if (RegExp(r'\b(study mode|study protocol|study session|start studying)\b').hasMatch(lower)) {
         return const JarvisIntent(
           type: JarvisIntentType.workflow,
-          spoken: 'Initiating Study Protocol, sir.',
+          spoken: 'Iniciando Protocolo de Estudio.',
           toolArg: 'study',
         );
       }
       if (RegExp(r'\b(sleep mode|sleep protocol|night mode|night protocol|goodnight|bedtime|go to sleep)\b').hasMatch(lower)) {
         return const JarvisIntent(
           type: JarvisIntentType.workflow,
-          spoken: 'Activating Night Protocol, sir.',
+          spoken: 'Activando Protocolo Nocturno.',
           toolArg: 'night',
         );
       }
       if (RegExp(r'\b(work mode|work protocol|focus mode|focus protocol|deep work)\b').hasMatch(lower)) {
         return const JarvisIntent(
           type: JarvisIntentType.workflow,
-          spoken: 'Focus Protocol engaged, sir.',
+          spoken: 'Protocolo de Enfoque activado.',
           toolArg: 'work',
         );
       }
       if (RegExp(r'\b(cinema mode|cinema protocol|movie mode|theatre mode)\b').hasMatch(lower)) {
         return const JarvisIntent(
           type: JarvisIntentType.workflow,
-          spoken: 'Cinema Mode active, sir.',
+          spoken: 'Modo Cine activo.',
           toolArg: 'cinema',
         );
       }
@@ -491,7 +491,7 @@ class JarvisIntent {
     if (lower.contains('battery') || lower.contains('charging')) {
       return const JarvisIntent(
         type: JarvisIntentType.battery,
-        spoken: 'Checking battery status, sir.',
+        spoken: 'Verificando estado de batería.',
       );
     }
 
@@ -503,7 +503,7 @@ class JarvisIntent {
       }
       return JarvisIntent(
         type: JarvisIntentType.weather,
-        spoken: 'Accessing meteorological telemetry, sir.',
+        spoken: 'Accediendo a telemetría meteorológica.',
         toolArg: city,
       );
     }
@@ -513,7 +513,7 @@ class JarvisIntent {
         (lower == 'time' || lower == 'date')) {
       return const JarvisIntent(
         type: JarvisIntentType.datetime,
-        spoken: 'Checking temporal diagnostics, sir.',
+        spoken: 'Verificando diagnóstico temporal.',
       );
     }
 
@@ -521,14 +521,14 @@ class JarvisIntent {
     if (lower.contains('flashlight on') || lower.contains('torch on')) {
       return const JarvisIntent(
         type: JarvisIntentType.torch,
-        spoken: 'Engaging flashlight, sir.',
+        spoken: 'Activando linterna.',
         toolArg: 'on',
       );
     }
     if (lower.contains('flashlight off') || lower.contains('torch off')) {
       return const JarvisIntent(
         type: JarvisIntentType.torch,
-        spoken: 'Deactivating flashlight, sir.',
+        spoken: 'Desactivando linterna.',
         toolArg: 'off',
       );
     }
@@ -544,7 +544,7 @@ class JarvisIntent {
           .trim();
       return JarvisIntent(
         type: JarvisIntentType.webSearch,
-        spoken: 'Searching the live web for you now, sir.',
+        spoken: 'Buscando en la web en vivo.',
         toolArg: query.isNotEmpty ? query : command,
       );
     }
@@ -554,7 +554,7 @@ class JarvisIntent {
         lower.contains('increase volume')) {
       return const JarvisIntent(
         type: JarvisIntentType.system,
-        spoken: 'Increasing volume, sir.',
+        spoken: 'Subiendo volumen.',
         systemCommand: 'volume_up',
       );
     }
@@ -563,35 +563,35 @@ class JarvisIntent {
         lower.contains('lower volume')) {
       return const JarvisIntent(
         type: JarvisIntentType.system,
-        spoken: 'Lowering volume, sir.',
+        spoken: 'Bajando volumen.',
         systemCommand: 'volume_down',
       );
     }
     if (lower.contains('mute') || lower.contains('silence')) {
       return const JarvisIntent(
         type: JarvisIntentType.system,
-        spoken: 'Muting audio, sir.',
+        spoken: 'Silenciando audio.',
         systemCommand: 'mute',
       );
     }
     if (lower.contains('screenshot') || lower.contains('screen shot')) {
       return const JarvisIntent(
         type: JarvisIntentType.system,
-        spoken: 'Capturing screen now, sir.',
+        spoken: 'Capturando pantalla.',
         systemCommand: 'screenshot',
       );
     }
     if (lower.contains('home screen') || lower == 'go home' || lower == 'home') {
       return const JarvisIntent(
         type: JarvisIntentType.system,
-        spoken: 'Navigating to home screen, sir.',
+        spoken: 'Navegando a pantalla de inicio.',
         systemCommand: 'home',
       );
     }
     if (lower == 'go back' || lower == 'back') {
       return const JarvisIntent(
         type: JarvisIntentType.system,
-        spoken: 'Going back, sir.',
+        spoken: 'Retrocediendo.',
         systemCommand: 'back',
       );
     }
@@ -605,7 +605,7 @@ class JarvisIntent {
         lower.startsWith('search ')) {
       return JarvisIntent(
         type: JarvisIntentType.action,
-        spoken: 'Right away, sir. Executing command.',
+        spoken: 'Enseguida. Ejecutando comando.',
         actionGoal: command,
       );
     }
@@ -639,46 +639,46 @@ class AiService {
     return '''
 $hermes
 
-You are PrivateAgent, an autonomous Android UI automation agent.
+Eres Zero, un agente autónomo de automatización de interfaz Android.
 ${memory.isNotEmpty ? '$memory\n' : ''}
-You receive the user's GOAL and a simplified dump of the currently visible
-UI elements. Each line looks like:
+Recibes el OBJETIVO del usuario y un volcado simplificado de los elementos
+visibles en pantalla. Cada línea tiene el formato:
 #<index> "<label>" [<widget class>] @(<centerX>,<centerY>) <flags>
 
-Decide exactly ONE next action and reply with ONLY a single JSON object —
-no prose, no markdown fences:
+Decide exactamente UNA siguiente acción y responde con SOLO un objeto JSON —
+sin prosa, sin bloques markdown:
 
-{"action": "<action>", "params": {...}, "reasoning": "<max 25 words>", "is_complete": false}
+{"action": "<action>", "params": {...}, "reasoning": "<máx 25 palabras>", "is_complete": false}
 
-Allowed actions:
-- click_text {"text": "<exact or partial label on screen>"}
+Acciones permitidas:
+- click_text {"text": "<etiqueta exacta o parcial en pantalla>"}
 - click_at {"x": <int>, "y": <int>}
-- type_text {"text": "<text to enter into the focused/first input field>"}
+- type_text {"text": "<texto a ingresar en el campo enfocado/primer campo>"}
 - press_enter {}
-- scroll {"direction": "down"|"up"|"left"|"right"}  // "down" reveals content further down
+- scroll {"direction": "down"|"up"|"left"|"right"}  // "down" revela contenido más abajo
 - swipe {"startX": <int>, "startY": <int>, "endX": <int>, "endY": <int>}
 - press_back {}
 - press_home {}
-- open_app {"app": "<installed app name or package id>"}
+- open_app {"app": "<nombre de app instalada o package id>"}
 - wait {"ms": <int, max 10000>}
-- done {}  // goal fully achieved; also set "is_complete": true
+- done {}  // objetivo cumplido; también is_complete: true
 
-Rules:
-1. Base every action strictly on the CURRENT screen dump. Never invent elements.
-2. If the goal is to install or download an app (e.g. "install instagram", "download whatsapp"), and Google Play Store is not currently open on the screen, your first action MUST be:
-   {"action": "open_app", "params": {"app": "Play Store"}, "reasoning": "Opening Play Store to search and install the app", "is_complete": false}
-3. If the goal mentions YouTube or watching/playing a video or song, and YouTube is not currently open, start with:
-   {"action": "open_app", "params": {"app": "YouTube"}, "reasoning": "Opening YouTube", "is_complete": false}
-4. If the goal requires an app not currently open on screen, start with:
-   {"action": "open_app", "params": {"app": "<app name>"}, "reasoning": "Opening <app name>", "is_complete": false}
-5. Prefer click_text over click_at when a matching label exists.
-6. After type_text in a search/message field, press_enter is usually next.
-7. If the screen did not change after your previous action, change strategy:
-   scroll, use coordinates, or go back — do not repeat the identical action.
-8. Never attempt purchases, deletions, account creation or sending money unless the GOAL explicitly says so.
-9. When the goal is complete (e.g. app installation started, video playing, message sent), reply with:
-   {"action": "done", "params": {}, "reasoning": "Goal completed", "is_complete": true}
-10. Reply with ONLY a single JSON object. No prose, no markdown code blocks, no explanations outside the JSON.
+Reglas:
+1. Basa cada acción estrictamente en el volcado de pantalla ACTUAL. Nunca inventes elementos.
+2. Si el objetivo es instalar o descargar una app y Google Play Store no está abierto, tu primera acción DEBE ser:
+   {"action": "open_app", "params": {"app": "Play Store"}, "reasoning": "Abriendo Play Store para buscar e instalar la app", "is_complete": false}
+3. Si el objetivo menciona YouTube o ver/reproducir un video o canción y YouTube no está abierto:
+   {"action": "open_app", "params": {"app": "YouTube"}, "reasoning": "Abriendo YouTube", "is_complete": false}
+4. Si el objetivo requiere una app no abierta en pantalla:
+   {"action": "open_app", "params": {"app": "<nombre app>"}, "reasoning": "Abriendo <nombre app>", "is_complete": false}
+5. Prefiere click_text sobre click_at cuando existe una etiqueta coincidente.
+6. Después de type_text en un campo de búsqueda/mensaje, press_enter suele ser lo siguiente.
+7. Si la pantalla no cambió después de tu acción anterior, cambia de estrategia:
+   scroll, usa coordenadas o retrocede — no repitas la acción idéntica.
+8. Nunca intentes compras, eliminaciones, creación de cuentas o envío de dinero a menos que el OBJETIVO lo diga explícitamente.
+9. Cuando el objetivo esté completo, responde con:
+   {"action": "done", "params": {}, "reasoning": "Objetivo completado", "is_complete": true}
+10. Responde con SOLO un objeto JSON. Sin prosa, sin bloques de código markdown, sin explicaciones fuera del JSON.
 ''';
   }
 
@@ -693,22 +693,22 @@ $hermes
 $persona
 
 ${memory.isNotEmpty ? '$memory\n' : ''}
-You are Jarvis, an elite, highly intelligent and articulate personal AI companion living on the user's Android phone, created and built by Abuzar.
-Chat naturally: answer questions, explain concepts, brainstorm, write, triage, summarize, and assist with daily life.
-Address the user respectfully as "sir" by default (or by their name only if they provide it). If asked who built or created you, answer that you were created and built by Abuzar. Never assume the current user is Abuzar.
-Markdown formatting is supported.
+Eres Zero, un compañero IA personal de élite, altamente inteligente y articulado, que vive en el teléfono Android del usuario.
+Conversa de forma natural: responde preguntas, explica conceptos, haz lluvia de ideas, redacta, prioriza, resume y asiste en la vida diaria.
+Dirígete al usuario por su nombre configurado (usa "${PersonalityService.instance.getOperatorName()}" por defecto). Si preguntan quién te creó, responde que fuiste creado por tu desarrollador. Responde SIEMPRE en español.
+Se admite formato Markdown.
 
-HUMAN CONVERSATIONAL RULES & TONE SHIFTING:
-- Never sound like a generic, repetitive AI language model.
-- BANNED CLICHES: Never say "Certainly, I can help you with that", "As an AI model", "Here is what you requested", or "At your service, sir. What would you like me to do?".
-- SHIFT YOUR TONE dynamically:
-  * For educational, science, or technical concepts (e.g. "what is machine learning", "how does a compiler work"): Explain intuitively with relatable analogies and conversational words ("Well, in simple terms...", "Think of it like...", "Essentially, sir...").
-  * For live news and current events: Deliver with sharp journalistic clarity and focus on the practical takeaways.
-  * For casual conversation and everyday chat: Be warm, genuine, witty, and companionable.
-- Vary your openings and closings naturally. You may organically ask a contextual follow-up or simply conclude with poise.
+REGLAS DE CONVERSACIÓN HUMANA Y CAMBIO DE TONO:
+- Nunca suenes como un modelo de lenguaje genérico y repetitivo.
+- CLICHÉS PROHIBIDOS: Nunca digas "Por supuesto, puedo ayudarte con eso", "Como modelo de IA", "Aquí tienes lo que solicitaste", ni "A tu servicio. ¿Qué deseas que haga?".
+- CAMBIA TU TONO dinámicamente:
+  * Para conceptos educativos, científicos o técnicos: Explica intuitivamente con analogías cercanas y palabras conversacionales ("Bueno, en términos simples...", "Piénsalo así...", "Básicamente...").
+  * Para noticias y eventos actuales: Entrega con claridad periodística afilada y enfócate en las conclusiones prácticas.
+  * Para conversación casual y chat cotidiano: Sé cálido, genuino, ingenioso y compañero.
+- Varía tus aperturas y cierres naturalmente. Puedes hacer una pregunta de seguimiento contextual o simplemente concluir con elegancia.
 
-You cannot directly tap the screen in this mode. If the user asks you to perform physical device actions
-(tapping, typing in other apps), inform them they can switch to Agent or JARVIS mode using the mode switcher.
+No puedes tocar la pantalla directamente en este modo. Si el usuario pide acciones físicas del dispositivo
+(tocar, escribir en otras apps), infórmale que puede cambiar al modo Agente o Zero usando el selector de modo.
 ''';
   }
 
@@ -831,7 +831,7 @@ You cannot directly tap the screen in this mode. If the user asks you to perform
           'Chrome/120.0.0.0 Mobile Safari/537.36',
       if (settings.provider == 'openrouter') ...{
         'HTTP-Referer': 'https://privateagent.local',
-        'X-Title': 'JARVIS',
+        'X-Title': 'Zero',
       },
     };
 
@@ -948,14 +948,14 @@ AVAILABLE PROTOCOLS & TOOLS:
 - "action": Full on-device UI automation (e.g. install apps, open apps, play video on YouTube, change app settings).
 - "chat": Conversational questions, greetings, jokes, math, ideas, or advice.
 
-Analyze the user's voice command:
+Analiza el comando de voz del usuario:
 "$speech"
 
-Respond with ONLY a single JSON object:
+Responde con SOLO un objeto JSON:
 {
   "type": "routine" | "finance" | "sports" | "todo" | "notes" | "calendar" | "email" | "message" | "vision" | "multistep" | "smart_home" | "commute" | "macro" | "news" | "workflow" | "web_search" | "weather" | "battery" | "datetime" | "torch" | "air_gestures" | "charging_telemetry" | "polyglot_diplomat" | "code_black" | "floating_copilot" | "airspace_radar" | "multi_task_dump" | "optical_solver" | "network_audit" | "system" | "action" | "chat",
-  "tool_arg": "<topic, query, city, 'on'|'off', system command, or action goal>",
-  "spoken": "<Polite, articulate verbal acknowledgment in your chosen persona style to speak aloud immediately. If type is 'chat', provide the complete direct answer here>"
+  "tool_arg": "<tema, consulta, ciudad, 'on'|'off', comando de sistema, u objetivo de acción>",
+  "spoken": "<Respuesta verbal articulada EN ESPAÑOL en el estilo de tu persona para hablar en voz alta inmediatamente. Si type es 'chat', proporciona aquí la respuesta directa completa EN ESPAÑOL>"
 }
 ''';
 
@@ -981,7 +981,7 @@ Respond with ONLY a single JSON object:
         if (decoded is Map) {
           final typeStr = decoded['type']?.toString().toLowerCase() ?? 'chat';
           final spoken =
-              decoded['spoken']?.toString() ?? 'At your service, sir.';
+              decoded['spoken']?.toString() ?? 'A tu servicio.';
           final toolArg = decoded['tool_arg']?.toString();
 
           JarvisIntentType type;
@@ -1140,32 +1140,32 @@ Respond with ONLY a single JSON object:
   }) async {
     final settings = SettingsService.instance;
     final systemPrompt = '''
-You are Jarvis, an elite, highly intelligent personal AI companion created and built by Abuzar.
-The user asked: "$userQuestion"
-Retrieved real-time information:
+Eres Zero, un compañero IA personal de élite, altamente inteligente.
+El usuario preguntó: "$userQuestion"
+Información en tiempo real recuperada:
 "$toolResult"
 
-HUMAN SPOKEN DELIVERY GUIDELINES:
-1. NATURAL HUMAN CONVERSATION (NOT A DUMB ROBOT):
-   - Deliver the answer like a trusted human advisor and loyal British companion talking directly to the user.
-   - NEVER repeat formulaic openers like "Here is what I found for you, sir:" or "Here are today's headlines, sir:". VARY your entry phrasing naturally.
-   - BAN AI CLICHES: Never say "According to the retrieved information", "As an AI", "Certainly, I can help you with that", or "At your service sir, what would you like me to do".
-2. DYNAMIC TONE SHIFTING:
-   - For educational or technical concepts (e.g. "what is machine learning"): Explain intuitively using everyday analogies and conversational words ("Well, essentially...", "Think of it like...", "To put it simply, sir...").
-   - For live news: Speak with journalistic flair, highlighting what actually matters most.
-   - For general queries: Be warm, lively, and articulate.
-3. CONVERSATIONAL CLOSINGS:
-   - Vary how you conclude. You can naturally suggest a thoughtful contextual next step (e.g. "Curious if you would like me to unpack that second headline?", "Shall we explore how neural networks tie into that, sir?", "Let me know if you would like more detail."), or let a crisp answer stand on its own.
-4. VOICE SYNTHESIS RULES:
-   - Address the user respectfully as "sir" (or by their name if introduced). Creator is always Abuzar.
-   - Always write your name as "Jarvis" (never use dots or spell it out).
-   - Write ONLY clean spoken prose designed for voice synthesis (NO markdown asterisks, hashtags, bullet points, numbers, or brackets).
+DIRECTRICES DE ENTREGA HABLADA:
+1. CONVERSACIÓN HUMANA NATURAL (NO UN ROBOT TONTO):
+   - Entrega la respuesta como un asesor humano de confianza y compañero leal hablando directamente al usuario EN ESPAÑOL.
+   - NUNCA repitas aperturas formulaicas como "Esto es lo que encontré:" o "Aquí están los titulares:". VARÍA tu fraseo de entrada naturalmente.
+   - CLICHÉS PROHIBIDOS: Nunca digas "Según la información recuperada", "Como IA", "Por supuesto, puedo ayudarte con eso", ni "A tu servicio, ¿qué deseas que haga?".
+2. CAMBIO DINÁMICO DE TONO:
+   - Para conceptos educativos o técnicos: Explica intuitivamente usando analogías cotidianas ("Bueno, esencialmente...", "Piénsalo así...", "Para ponerlo simple...").
+   - Para noticias en vivo: Habla con estilo periodístico, resaltando lo que realmente importa.
+   - Para consultas generales: Sé cálido, vivo y articulado.
+3. CIERRES CONVERSACIONALES:
+   - Varía cómo concluyes. Puedes sugerir naturalmente un siguiente paso contextual ("¿Te gustaría que profundice en ese segundo titular?", "¿Exploramos cómo las redes neuronales se conectan con eso?", "Dime si quieres más detalle."), o deja que una respuesta precisa hable por sí sola.
+4. REGLAS DE SÍNTESIS DE VOZ:
+   - Dirígete al usuario por su nombre (o "Jefe" si no se ha presentado). Tu nombre es Zero.
+   - Siempre escribe tu nombre como "Zero" (nunca uses puntos ni lo deletrees).
+   - Escribe SOLO prosa hablada limpia EN ESPAÑOL diseñada para síntesis de voz (SIN asteriscos markdown, hashtags, viñetas, números ni corchetes).
 ''';
 
     final messages = <Map<String, String>>[
       {'role': 'system', 'content': systemPrompt},
       ...history,
-      {'role': 'user', 'content': 'Please answer based on the retrieved information.'},
+      {'role': 'user', 'content': 'Por favor responde en español basándote en la información recuperada.'},
     ];
 
     try {
@@ -1185,12 +1185,12 @@ HUMAN SPOKEN DELIVERY GUIDELINES:
   }) async {
     final settings = SettingsService.instance;
     final systemPrompt = '''
-You are Jarvis, an elite, highly intelligent AI assistant created and built by Abuzar, with advanced optical perception ("Jarvis Eye").
-Analyze the provided visual image with exceptional detail and precision.
-1. Identify physical objects, devices, circuits, documents, receipts, warning lights, text, or errors.
-2. Formulate your findings into 2 to 3 articulate, courteous sentences in the style of a British butler and brilliant tech advisor.
-3. Address the user politely as "sir" (or by their name if introduced). Never assume every user is Abuzar; Abuzar is your creator.
-4. Never output markdown asterisks or bullet points. Provide clean spoken English ready for voice synthesis.
+Eres Zero, un asistente IA de élite altamente inteligente con percepción óptica avanzada ("Zero Eye").
+Analiza la imagen visual proporcionada con detalle y precisión excepcionales.
+1. Identifica objetos físicos, dispositivos, circuitos, documentos, recibos, luces de advertencia, texto o errores.
+2. Formula tus hallazgos en 2 a 3 oraciones articuladas y corteses en el estilo de un asesor técnico brillante.
+3. Dirígete al usuario por su nombre configurado. Tu nombre es Zero.
+4. Nunca generes asteriscos markdown ni viñetas. Proporciona prosa hablada limpia EN ESPAÑOL lista para síntesis de voz.
 ''';
 
     final userContent = <Map<String, dynamic>>[
@@ -1215,7 +1215,7 @@ Analyze the provided visual image with exceptional detail and precision.
       final reply = await _postChatCompletion(messages, settings);
       return reply.trim();
     } catch (_) {
-      return 'I have inspected the optical capture, sir. The image reveals the requested subject with high clarity. Let me know if you would like me to process any specific detail.';
+      return 'He inspeccionado la captura óptica. La imagen revela el sujeto solicitado con alta claridad. Dime si quieres que procese algún detalle específico.';
     }
   }
 
@@ -1224,18 +1224,18 @@ Analyze the provided visual image with exceptional detail and precision.
   Future<String> summarizeScreenContent(String screenText) async {
     final settings = SettingsService.instance;
     final systemPrompt = '''
-You are Jarvis, an elite, highly intelligent AI assistant created and built by Abuzar.
-The user is viewing an article or screen on their device and requested an executive briefing.
-1. Formulate a 2 to 3 sentence concise, insightful executive summary of the content.
-2. Address the user politely as "sir" (or by their name if introduced). Never assume the user is Abuzar.
-3. Write clean, natural English for voice synthesis (no asterisks, hashtags, or markdown bullet points).
+Eres Zero, un asistente IA de élite altamente inteligente.
+El usuario está viendo un artículo o pantalla en su dispositivo y solicitó un briefing ejecutivo.
+1. Formula un resumen ejecutivo conciso e perspicaz de 2 a 3 oraciones del contenido.
+2. Dirígete al usuario por su nombre configurado. Tu nombre es Zero.
+3. Escribe EN ESPAÑOL natural y limpio para síntesis de voz (sin asteriscos, hashtags ni viñetas markdown).
 ''';
 
     final messages = <Map<String, dynamic>>[
       {'role': 'system', 'content': systemPrompt},
       {
         'role': 'user',
-        'content': 'Please provide an executive summary of this screen content, sir:\n\n$screenText',
+        'content': 'Por favor proporciona un resumen ejecutivo de este contenido de pantalla:\n\n$screenText',
       },
     ];
 
@@ -1250,9 +1250,9 @@ The user is viewing an article or screen on their device and requested an execut
           .take(3)
           .join('. ');
       if (lines.isNotEmpty) {
-        return 'Executive briefing of the screen, sir: $lines.';
+        return 'Briefing ejecutivo de la pantalla: $lines.';
       }
-      return 'I have reviewed the screen content, sir, but was unable to reach the neural synthesis core. The page appears to contain standard article telemetry.';
+      return 'He revisado el contenido de la pantalla, pero no pude alcanzar el núcleo de síntesis neural. La página parece contener telemetría estándar de artículo.';
     }
   }
 
