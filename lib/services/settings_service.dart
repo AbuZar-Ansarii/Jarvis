@@ -45,7 +45,9 @@ class SettingsService extends ChangeNotifier {
   /// Default bridge proxy URL — users deploy their own Cloudflare Worker
   /// so the app works out of the box without any API key.
   static const String defaultBridgeProxyUrl =
-      'https://zero-proxy.TU-USUARIO.workers.dev';
+        'https://zero-proxy.c9476468.workers.dev';
+  
+  
 
   /// Well-known OpenAI-compatible providers.
   static const Map<String, ({String label, String baseUrl, String model})>
