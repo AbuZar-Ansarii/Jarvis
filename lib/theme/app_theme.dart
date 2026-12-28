@@ -25,23 +25,26 @@ class AppTheme {
   static const danger = Color(0xFFEF4444);
   static const warning = Color(0xFFF59E0B);
 
+  static const pureBlack = Color(0xFF000000);
+  static const cardBlack = Color(0xFF0A0A0A);
+
   static ThemeData dark() {
     final scheme = ColorScheme.fromSeed(
       seedColor: indigo,
       brightness: Brightness.dark,
-      surface: slate900,
+      surface: pureBlack,
     ).copyWith(
       primary: indigoLight,
       onPrimary: slate950,
-      surface: slate900,
-      surfaceContainerHighest: slate800,
+      surface: pureBlack,
+      surfaceContainerHighest: cardBlack,
       onSurface: slate100,
       onSurfaceVariant: slate400,
       outline: slate700,
     );
     return _base(scheme).copyWith(
-      scaffoldBackgroundColor: slate950,
-      cardColor: slate900,
+      scaffoldBackgroundColor: pureBlack,
+      cardColor: cardBlack,
     );
   }
 

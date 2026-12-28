@@ -53,7 +53,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _executor.addListener(_onExecutorUpdate);
     _mode = SettingsService.instance.appMode;
 
-    // Connect Google Assistant style wake-word trigger to auto-switch into JARVIS HUD
+    // Connect wake-word trigger to auto-switch into Zero HUD
     JarvisService.instance.onWakeWordTriggered = () {
       if (mounted && _mode != AppMode.jarvis) {
         setState(() => _mode = AppMode.jarvis);
@@ -168,7 +168,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Speech recognition unavailable — check microphone permission.',
+            'Reconocimiento de voz no disponible — revisa el permiso del micrófono.',
           ),
         ),
       );
@@ -191,8 +191,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           width: 120,
           alignment: OverlayAlignment.centerRight,
           flag: OverlayFlag.defaultFlag,
-          overlayTitle: 'PrivateAgent',
-          overlayContent: 'Agent bubble active',
+          overlayTitle: 'Zero',
+          overlayContent: 'Esfera Zero activa',
           enableDrag: true,
           positionGravity: PositionGravity.auto,
         );
@@ -224,7 +224,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         title: Row(
           children: [
             Text(
-              isJarvis ? 'JARVIS' : 'PrivateAgent',
+              isJarvis ? 'ZERO' : 'Zero',
               style: isJarvis
                   ? const TextStyle(
                       color: Color(0xFF00E5FF),
@@ -244,8 +244,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         actions: [
           IconButton(
             tooltip: _overlayActive
-                ? 'Hide floating bubble'
-                : 'Show floating bubble',
+                ? 'Ocultar burbuja flotante'
+                : 'Mostrar burbuja flotante',
             onPressed: _toggleOverlay,
             icon: Icon(
               _overlayActive ? Icons.bubble_chart : Icons.bubble_chart_outlined,
@@ -253,7 +253,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
           ),
           IconButton(
-            tooltip: 'Settings',
+            tooltip: 'Ajustes',
             icon: Icon(Icons.settings_outlined,
                 color: isJarvis ? const Color(0xFF00E5FF) : null),
             onPressed: () => Navigator.of(
@@ -265,6 +265,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       body: Column(
         children: [
           _modeSwitcher(theme),
+          if (_mode != AppMode.jarvis) _alwaysOnToggle(theme),
           if (!_serviceEnabled &&
               (_mode == AppMode.agent || _mode == AppMode.jarvis))
             _serviceWarning(theme),
@@ -308,7 +309,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'PrivateAgent',
+                    'Zero',
                     style: theme.textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.5,
@@ -316,7 +317,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Chat sessions & task history',
+                    'Sesiones de chat e historial de tareas',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -333,7 +334,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   child: CircularProgressIndicator(strokeWidth: 2.5),
                 ),
                 title: Text(
-                  _executor.currentGoal ?? 'Running task…',
+                  _executor.currentGoal ?? 'Ejecutando tarea…',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -342,7 +343,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   ),
                 ),
                 subtitle: const Text(
-                  'Live session in progress',
+                  'Sesión en vivo en progreso',
                   style: TextStyle(fontSize: 11),
                 ),
                 onTap: () => Navigator.of(context).pop(),
@@ -350,11 +351,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ListTile(
               leading: const Icon(Icons.add_comment_outlined),
               title: const Text(
-                'New chat',
+                'Nuevo chat',
                 style: TextStyle(fontWeight: FontWeight.w600),
               ),
               subtitle: const Text(
-                'Clear the live transcript',
+                'Limpiar la transcripción en vivo',
                 style: TextStyle(fontSize: 11),
               ),
               enabled: !_executor.isBusy,
@@ -367,7 +368,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
               child: Text(
-                'PRODUCTIVITY SUITE',
+                'SUITE DE PRODUCTIVIDAD',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
@@ -378,9 +379,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
             ListTile(
               leading: const Icon(Icons.checklist_outlined),
-              title: const Text('Tasks & To-Do', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+              title: const Text('Tareas & Pendientes', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
               subtitle: Text(
-                '${TodoService.instance.pendingItems.length} pending items',
+                '${TodoService.instance.pendingItems.length} pendientes',
                 style: const TextStyle(fontSize: 11),
               ),
               onTap: () {
@@ -390,9 +391,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
             ListTile(
               leading: const Icon(Icons.calendar_month_outlined),
-              title: const Text('Calendar & Schedule', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+              title: const Text('Calendario & Agenda', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
               subtitle: Text(
-                '${CalendarReminderService.instance.items.length} scheduled events',
+                '${CalendarReminderService.instance.items.length} eventos programados',
                 style: const TextStyle(fontSize: 11),
               ),
               onTap: () {
@@ -402,9 +403,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
             ListTile(
               leading: const Icon(Icons.menu_book_outlined),
-              title: const Text('Notes & Knowledge Base', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+              title: const Text('Notas & Base de Conocimiento', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
               subtitle: Text(
-                '${NotesKnowledgeService.instance.notes.length} notes stored',
+                '${NotesKnowledgeService.instance.notes.length} notas guardadas',
                 style: const TextStyle(fontSize: 11),
               ),
               onTap: () {
@@ -414,9 +415,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
             ListTile(
               leading: const Icon(Icons.alt_route_rounded, color: Color(0xFF00E5FF)),
-              title: const Text('Multi-Task Decoupler', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+              title: const Text('Desacoplador Multi-Tarea', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
               subtitle: const Text(
-                'Chaotic Brain Dump parallel engine',
+                'Motor paralelo de descarga mental',
                 style: TextStyle(fontSize: 11),
               ),
               onTap: () {
@@ -432,7 +433,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
               child: Text(
-                'RECENT SESSIONS',
+                'SESIONES RECIENTES',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
@@ -445,7 +446,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
                 child: Text(
-                  'No saved sessions yet.\nRun a task and it will appear here.',
+                  'Aún no hay sesiones guardadas.\nEjecuta una tarea y aparecerá aquí.',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                     height: 1.5,
@@ -485,7 +486,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         ),
       ),
       trailing: IconButton(
-        tooltip: 'Delete session',
+        tooltip: 'Eliminar sesión',
         icon: const Icon(Icons.delete_outline, size: 18),
         onPressed: () => _executor.deleteHistoryEntry(entry.id),
       ),
@@ -522,7 +523,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Accessibility service is off',
+                    'Servicio de accesibilidad desactivado',
                     style: TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 13,
@@ -531,7 +532,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   ),
                   SizedBox(height: 1),
                   Text(
-                    'Tap to open phone settings and enable it',
+                    'Toca para abrir ajustes del teléfono y activarlo',
                     style: TextStyle(fontSize: 11.5),
                   ),
                 ],
@@ -583,7 +584,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    _executor.isPaused ? 'Paused' : 'Running task',
+                    _executor.isPaused ? 'Pausado' : 'Ejecutando tarea',
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 13,
@@ -601,7 +602,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ),
             ),
             IconButton(
-              tooltip: _executor.isPaused ? 'Resume' : 'Pause',
+              tooltip: _executor.isPaused ? 'Reanudar' : 'Pausar',
               icon: Icon(
                 _executor.isPaused
                     ? Icons.play_arrow_rounded
@@ -611,7 +612,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   _executor.isPaused ? _executor.resume() : _executor.pause(),
             ),
             IconButton(
-              tooltip: 'Cancel task',
+              tooltip: 'Cancelar tarea',
               icon: const Icon(Icons.stop_rounded, color: AppTheme.danger),
               onPressed: _executor.cancel,
             ),
@@ -659,8 +660,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 const SizedBox(height: 18),
                 Text(
                   isAgent
-                      ? 'Autonomous Phone Agent'
-                      : 'Private AI Assistant',
+                      ? 'Agente Autónomo de Teléfono'
+                      : 'Asistente IA Privado',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.3,
@@ -669,11 +670,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 const SizedBox(height: 10),
                 Text(
                   isAgent
-                      ? '“Open WhatsApp and message Mom”\n'
-                            '“Play Closer on YouTube”\n'
-                            '“Open Settings and show storage info”'
-                      : 'Ask anything — questions, ideas, coding, or writing.\n'
-                            'Switch to Agent or JARVIS mode for autonomous device control.',
+                      ? '”Abre WhatsApp y manda mensaje a Mamá”\n'
+                            '”Reproduce Closer en YouTube”\n'
+                            '”Abre Ajustes y muestra info de almacenamiento”'
+                      : 'Pregunta lo que quieras — dudas, ideas, código o redacción.\n'
+                            'Cambia a modo Agente o Zero para control autónomo del dispositivo.',
                   textAlign: TextAlign.center,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
@@ -687,10 +688,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   runSpacing: 8,
                   alignment: WrapAlignment.center,
                   children: [
-                    _suggestionChip('“What’s flying above me?”', () => _submit("What's flying above me?"), theme),
-                    _suggestionChip('“Activate air gestures”', () => _submit("Activate air gestures"), theme),
-                    _suggestionChip('“Who is on my Wi-Fi?”', () => _submit("Scan devices on my wifi"), theme),
-                    _suggestionChip('“Play Closer on YouTube”', () => _submit("Play Closer on YouTube"), theme),
+                    _suggestionChip(‘”¿Qué vuela sobre mí?”’, () => _submit(“¿Qué vuela sobre mí?”), theme),
+                    _suggestionChip(‘”Activa gestos aéreos”’, () => _submit(“Activa gestos aéreos”), theme),
+                    _suggestionChip(‘”¿Quién está en mi Wi-Fi?”’, () => _submit(“Escanea dispositivos en mi wifi”), theme),
+                    _suggestionChip(‘”Reproduce Closer en YouTube”’, () => _submit(“Reproduce Closer en YouTube”), theme),
                   ],
                 ),
               ],
@@ -779,8 +780,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         style: const TextStyle(fontSize: 14),
                         decoration: InputDecoration(
                           hintText: _busy
-                              ? (isAgent ? 'Agent is executing…' : 'Thinking…')
-                              : (isAgent ? 'Describe a phone task…' : 'Ask anything…'),
+                              ? (isAgent ? 'Agente ejecutando…' : 'Pensando…')
+                              : (isAgent ? 'Describe una tarea del teléfono…' : 'Pregunta lo que quieras…'),
                           hintStyle: TextStyle(
                             fontSize: 13.5,
                             color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
@@ -799,7 +800,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     ),
                     const SizedBox(width: 4),
                     IconButton(
-                      tooltip: 'Voice input',
+                      tooltip: 'Entrada de voz',
                       onPressed: _busy ? null : _toggleListening,
                       icon: Icon(
                         _listening ? Icons.mic : Icons.mic_none_rounded,
@@ -825,7 +826,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         ],
                       ),
                       child: IconButton(
-                        tooltip: isAgent ? 'Run task' : 'Send',
+                        tooltip: isAgent ? 'Ejecutar tarea' : 'Enviar',
                         onPressed: _busy ? null : () => _submit(_inputController.text),
                         icon: const Icon(Icons.arrow_upward_rounded, color: Colors.white, size: 20),
                         padding: const EdgeInsets.all(8),
@@ -856,6 +857,84 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         } else if (previousMode == AppMode.jarvis) {
           JarvisService.instance.onExitJarvisMode();
         }
+      },
+    );
+  }
+
+  Widget _alwaysOnToggle(ThemeData theme) {
+    return ListenableBuilder(
+      listenable: SettingsService.instance,
+      builder: (context, _) {
+        final isOn = SettingsService.instance.jarvisAlwaysOn;
+        final accent = const Color(0xFF00E5FF);
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+          child: GestureDetector(
+            onTap: () async {
+              final next = !isOn;
+              await SettingsService.instance.setJarvisAlwaysOn(next);
+              if (next) {
+                JarvisService.instance.ensureAlwaysOnRunning();
+              } else {
+                JarvisService.instance.stopAlwaysOn();
+              }
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                color: isOn ? accent.withValues(alpha: 0.12) : theme.colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: isOn ? accent.withValues(alpha: 0.6) : theme.colorScheme.outline.withValues(alpha: 0.3),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    isOn ? Icons.hearing : Icons.hearing_disabled,
+                    size: 18,
+                    color: isOn ? accent : theme.colorScheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Escucha Siempre Activa',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: isOn ? accent : theme.colorScheme.onSurface,
+                          ),
+                        ),
+                        Text(
+                          isOn ? 'Activa — di "Hey Zero" en cualquier momento' : 'Desactivada — toca para activar',
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            color: isOn ? accent.withValues(alpha: 0.7) : theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Switch(
+                    value: isOn,
+                    activeColor: accent,
+                    onChanged: (val) async {
+                      await SettingsService.instance.setJarvisAlwaysOn(val);
+                      if (val) {
+                        JarvisService.instance.ensureAlwaysOnRunning();
+                      } else {
+                        JarvisService.instance.stopAlwaysOn();
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
       },
     );
   }
@@ -906,7 +985,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 proactive.dismissSuggestion();
                 _submit(goal);
               },
-              child: const Text('Execute', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
+              child: const Text('Ejecutar', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
             ),
             const SizedBox(width: 4),
             IconButton(
@@ -952,7 +1031,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         const SizedBox(width: 8),
                         const Expanded(
                           child: Text(
-                            'Tasks & To-Do Tracking',
+                            'Seguimiento de Tareas',
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
@@ -972,7 +1051,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           child: TextField(
                             controller: addController,
                             decoration: const InputDecoration(
-                              hintText: 'Add a new task...',
+                              hintText: 'Agregar nueva tarea...',
                               isDense: true,
                             ),
                           ),
@@ -1023,7 +1102,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           ? const Center(
                               child: Padding(
                                 padding: EdgeInsets.all(24),
-                                child: Text('No tasks created yet.'),
+                                child: Text('Aún no hay tareas creadas.'),
                               ),
                             )
                           : ListView.builder(
@@ -1112,7 +1191,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         const SizedBox(width: 8),
                         const Expanded(
                           child: Text(
-                            'Calendar & Reminders',
+                            'Calendario & Recordatorios',
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
@@ -1132,7 +1211,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           child: TextField(
                             controller: titleController,
                             decoration: const InputDecoration(
-                              hintText: 'Add reminder (e.g. "Doctor appointment")',
+                              hintText: 'Agregar recordatorio (ej. "Cita con el doctor")',
                               isDense: true,
                             ),
                           ),
@@ -1161,10 +1240,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       alignment: Alignment.centerRight,
                       child: TextButton.icon(
                         icon: const Icon(Icons.open_in_new, size: 16),
-                        label: const Text('Open Native Calendar', style: TextStyle(fontSize: 12)),
+                        label: const Text('Abrir Calendario Nativo', style: TextStyle(fontSize: 12)),
                         onPressed: () async {
                           await calendar.openNativeCalendarInsert(
-                            title: 'New Schedule',
+                            title: 'Nuevo Evento',
                             beginTime: DateTime.now().add(const Duration(hours: 1)),
                           );
                         },
@@ -1179,7 +1258,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           ? const Center(
                               child: Padding(
                                 padding: EdgeInsets.all(24),
-                                child: Text('No events scheduled.'),
+                                child: Text('No hay eventos programados.'),
                               ),
                             )
                           : ListView.builder(
@@ -1253,7 +1332,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         const SizedBox(width: 8),
                         const Expanded(
                           child: Text(
-                            'Notes & Knowledge Base',
+                            'Notas & Base de Conocimiento',
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
@@ -1273,7 +1352,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           child: TextField(
                             controller: searchController,
                             decoration: const InputDecoration(
-                              hintText: 'Search notes & knowledge...',
+                              hintText: 'Buscar notas & conocimiento...',
                               prefixIcon: Icon(Icons.search, size: 18),
                               isDense: true,
                             ),
@@ -1302,7 +1381,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           ? const Center(
                               child: Padding(
                                 padding: EdgeInsets.all(24),
-                                child: Text('No notes found.'),
+                                child: Text('No se encontraron notas.'),
                               ),
                             )
                           : ListView.builder(
@@ -1351,26 +1430,26 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('New Note'),
+        title: const Text('Nueva Nota'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: titleCtrl,
-              decoration: const InputDecoration(labelText: 'Title'),
+              decoration: const InputDecoration(labelText: 'Título'),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: contentCtrl,
               maxLines: 4,
-              decoration: const InputDecoration(labelText: 'Content'),
+              decoration: const InputDecoration(labelText: 'Contenido'),
             ),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
+            child: const Text('Cancelar'),
           ),
           FilledButton(
             onPressed: () async {
@@ -1378,14 +1457,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               final content = contentCtrl.text.trim();
               if (content.isNotEmpty) {
                 await NotesKnowledgeService.instance.addNote(
-                  title: title.isEmpty ? 'Untitled Note' : title,
+                  title: title.isEmpty ? 'Nota Sin Título' : title,
                   content: content,
                 );
                 if (ctx.mounted) Navigator.of(ctx).pop();
                 onSaved();
               }
             },
-            child: const Text('Save Note'),
+            child: const Text('Guardar Nota'),
           ),
         ],
       ),

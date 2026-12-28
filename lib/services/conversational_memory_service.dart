@@ -44,8 +44,10 @@ class ConversationalMemoryService extends ChangeNotifier {
   static final ConversationalMemoryService instance =
       ConversationalMemoryService._();
 
-  static const _factsKey = 'jarvis_memory_facts_v1';
-  static const _historyKey = 'jarvis_memory_history_v1';
+  static const _factsKey = 'zero_memory_facts_v1';
+  static const _historyKey = 'zero_memory_history_v1';
+  static const _legacyFactsKey = 'jarvis_memory_facts_v1';
+  static const _legacyHistoryKey = 'jarvis_memory_history_v1';
   static const _maxHistoryMessages = 20;
 
   final List<MemoryFact> _facts = [];
@@ -60,6 +62,14 @@ class ConversationalMemoryService extends ChangeNotifier {
     if (_initialized) return;
     _initialized = true;
     final prefs = await SharedPreferences.getInstance();
+
+    // Migrate legacy data from jarvis keys if zero keys are empty
+    if (prefs.getString(_factsKey) == null && prefs.getString(_legacyFactsKey) != null) {
+      await prefs.setString(_factsKey, prefs.getString(_legacyFactsKey)!);
+    }
+    if (prefs.getString(_historyKey) == null && prefs.getString(_legacyHistoryKey) != null) {
+      await prefs.setString(_historyKey, prefs.getString(_legacyHistoryKey)!);
+    }
 
     // 1. Load long-term facts
     final factsRaw = prefs.getString(_factsKey);
@@ -135,13 +145,25 @@ class ConversationalMemoryService extends ChangeNotifier {
     await extractAndSaveImplicitFacts(userText);
   }
 
-  /// Extracts "Remember that...", "My favorite ... is ...", etc.
   Future<void> extractAndSaveImplicitFacts(String text) async {
     final lower = text.toLowerCase().trim();
     String? fact;
     String category = 'personal';
 
-    if (lower.startsWith('remember that ') || lower.startsWith('remember ')) {
+    // Spanish triggers
+    if (lower.startsWith('recuerda que ') || lower.startsWith('recuerda ')) {
+      fact = text.replaceFirst(RegExp(r'recuerda\s+(que\s+)?', caseSensitive: false), '').trim();
+    } else if (lower.startsWith('anota que ') || lower.startsWith('ten en cuenta que ')) {
+      fact = text.replaceFirst(RegExp(r'(anota|ten en cuenta)\s+que\s+', caseSensitive: false), '').trim();
+    } else if ((lower.contains('mi favorito ') || lower.contains('mi favorita ')) && lower.contains(' es ')) {
+      fact = text.trim();
+      category = 'preference';
+    } else if (lower.contains('me llamo ') || lower.contains('mi nombre es ') || lower.contains('vivo en ') || lower.contains('mi correo es ')) {
+      fact = text.trim();
+      category = 'personal';
+    }
+    // English triggers (backward compat)
+    else if (lower.startsWith('remember that ') || lower.startsWith('remember ')) {
       fact = text.replaceFirst(RegExp(r'remember\s+(that\s+)?', caseSensitive: false), '').trim();
     } else if (lower.startsWith('note that ') || lower.startsWith('keep in mind that ')) {
       fact = text.replaceFirst(RegExp(r'(note|keep in mind)\s+that\s+', caseSensitive: false), '').trim();
@@ -216,10 +238,9 @@ class ConversationalMemoryService extends ChangeNotifier {
     await clearAllHistory();
   }
 
-  /// Builds context string of remembered facts to inject into AI system prompt.
   String buildMemoryContext() {
     if (_facts.isEmpty) return '';
-    final buffer = StringBuffer('USER MEMORY & PREFERENCES:\n');
+    final buffer = StringBuffer('MEMORIA Y PREFERENCIAS DEL USUARIO:\n');
     for (final f in _facts.take(12)) {
       buffer.writeln('- ${f.fact}');
     }

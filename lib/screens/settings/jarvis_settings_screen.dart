@@ -93,7 +93,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             ),
             const SizedBox(width: 10),
             const Text(
-              'J.A.R.V.I.S.',
+              'Z E R O',
               style: TextStyle(
                 fontWeight: FontWeight.w800,
                 letterSpacing: 1.2,
@@ -105,49 +105,52 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 36),
         children: [
-          _sectionTitle('JARVIS Screen (HUD Visual Style)'),
+          _sectionTitle('Nombre del Operador'),
+          _operatorNameCard(theme),
+          const SizedBox(height: 20),
+          _sectionTitle('Pantalla Zero (Estilo Visual HUD)'),
           _screenStyleCard(theme),
           const SizedBox(height: 20),
-          _sectionTitle('Always-On Voice & Speech Synthesis'),
+          _sectionTitle('Voz Siempre Activa y Síntesis de Voz'),
           _voiceCard(theme),
           const SizedBox(height: 20),
-          _sectionTitle('Personality & Emotional Intelligence'),
+          _sectionTitle('Personalidad e Inteligencia Emocional'),
           _personalityCard(theme),
           const SizedBox(height: 20),
-          _sectionTitle('Self-Evolving Workflows (Hermes Engine)'),
+          _sectionTitle('Flujos Auto-Evolutivos (Motor Hermes)'),
           _workflowsCard(theme),
           const SizedBox(height: 20),
-          _sectionTitle('🛡️ Sentry Mode (Tactical Anti-Theft Watchdog)'),
+          _sectionTitle('🛡️ Modo Centinela (Vigilante Táctico Anti-Robo)'),
           _sentryCard(theme),
           const SizedBox(height: 20),
-          _sectionTitle('⚡ Floating Arc-Reactor HUD (System-Wide Hologram)'),
+          _sectionTitle('⚡ Esfera Flotante Zero (Holograma del Sistema)'),
           _arcReactorHudCard(theme),
           const SizedBox(height: 20),
-          _sectionTitle('📁 Direct Storage & System Telemetry (No UI Taps)'),
+          _sectionTitle('📁 Almacenamiento Directo & Telemetría del Sistema'),
           _directToolsCard(theme),
           const SizedBox(height: 20),
-          _sectionTitle('👁️ "Jarvis Eye" — Multimodal Camera Perception'),
+          _sectionTitle('👁️ "Zero Eye" — Percepción Visual Multimodal'),
           _jarvisEyeCard(theme),
           const SizedBox(height: 20),
-          _sectionTitle('🚀 Stark Superpowers & Cyber Suite'),
+          _sectionTitle('🚀 Superpoderes Zero & Suite Cyber'),
           _starkSuperpowersCard(theme),
           const SizedBox(height: 20),
-          _sectionTitle('🪄 Autonomous "Macro Recorder" (Hermes Skills)'),
+          _sectionTitle('🪄 "Grabador de Macros" Autónomo (Habilidades Hermes)'),
           _macroRecorderCard(theme),
           const SizedBox(height: 20),
-          _sectionTitle('🏠 Smart Home & IoT Automation (Home Assistant)'),
+          _sectionTitle('🏠 Casa Inteligente & Automatización IoT (Home Assistant)'),
           _smartHomeCard(theme),
           const SizedBox(height: 20),
-          _sectionTitle('🗺️ Proactive Commute & Real-Time Traffic Warnings'),
+          _sectionTitle('🗺️ Alertas Proactivas de Tráfico en Tiempo Real'),
           _commuteCard(theme),
           const SizedBox(height: 20),
-          _sectionTitle('🗣️ Proactive Autonomous Voice & Scheduled Nudges'),
+          _sectionTitle('🗣️ Voz Proactiva Autónoma & Recordatorios Programados'),
           _proactiveVoiceCard(theme),
           const SizedBox(height: 20),
-          _sectionTitle('Memory & Privacy Governance'),
+          _sectionTitle('Memoria y Gobernanza de Privacidad'),
           _privacyCard(theme),
           const SizedBox(height: 20),
-          _sectionTitle('Hermes Self-Evolving Context (SOUL, USER, AGENT)'),
+          _sectionTitle('Contexto Auto-Evolutivo Hermes (SOUL, USER, AGENT)'),
           _hermesEvolutionCard(theme),
         ],
       ),
@@ -168,7 +171,69 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
       );
 
   // ---------------------------------------------------------------------------
-  // 0. JARVIS Screen (Visual Style) Card
+  // Operator Name Card
+  // ---------------------------------------------------------------------------
+  Widget _operatorNameCard(ThemeData theme) {
+    final controller = TextEditingController(text: _settings.operatorName);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.person_outline, color: theme.colorScheme.primary, size: 20),
+                const SizedBox(width: 8),
+                Text('¿Cómo quieres que Zero te llame?',
+                    style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Zero usará este nombre para dirigirse a ti. Por defecto: "Jefe".',
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: controller,
+              decoration: InputDecoration(
+                hintText: 'Jefe',
+                prefixIcon: const Icon(Icons.badge_outlined),
+                suffixIcon: IconButton(
+                  icon: const Icon(Icons.check_circle_outline),
+                  onPressed: () async {
+                    final value = controller.text.trim();
+                    await _settings.setOperatorName(value.isEmpty ? 'Jefe' : value);
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Zero te llamará "${_settings.operatorName}"')),
+                      );
+                      setState(() {});
+                    }
+                  },
+                ),
+                border: const OutlineInputBorder(),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              ),
+              onSubmitted: (value) async {
+                await _settings.setOperatorName(value.trim().isEmpty ? 'Jefe' : value.trim());
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Zero te llamará "${_settings.operatorName}"')),
+                  );
+                  setState(() {});
+                }
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // 0. Zero Screen (Visual Style) Card
   // ---------------------------------------------------------------------------
   Widget _screenStyleCard(ThemeData theme) {
     final currentStyle = _settings.jarvisScreenStyle;
@@ -203,12 +268,12 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'JARVIS Screen Mode',
+                        'Pantalla Zero',
                         style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Choose your visual hologram display for JARVIS mode',
+                        'Elige tu pantalla holográfica visual para el modo Zero',
                         style: TextStyle(
                           fontSize: 12,
                           color: theme.colorScheme.onSurfaceVariant,
@@ -226,7 +291,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                   child: _screenStyleOption(
                     theme: theme,
                     title: 'Arc Reactor',
-                    subtitle: '3D Spherical Core & Gyroscope',
+                    subtitle: 'Núcleo Esférico 3D & Giroscopio',
                     icon: Icons.blur_circular_rounded,
                     isSelected: currentStyle == JarvisScreenStyle.arcReactor,
                     onTap: () async {
@@ -239,8 +304,8 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                 Expanded(
                   child: _screenStyleOption(
                     theme: theme,
-                    title: 'Jarvis',
-                    subtitle: '3D Iron Man Hologram Suit',
+                    title: 'Zero',
+                    subtitle: 'Holograma 3D de Traje Iron Man',
                     icon: Icons.accessibility_new_rounded,
                     isSelected: currentStyle == JarvisScreenStyle.jarvis,
                     onTap: () async {
@@ -343,11 +408,11 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
   // ---------------------------------------------------------------------------
   Widget _voiceCard(ThemeData theme) {
     final neuralVoiceOptions = [
-      ('en-GB-RyanNeural', 'Ryan (British Neural - Authentic Jarvis)', 'Paul Bettany style, warm, articulate & human'),
-      ('en-GB-ThomasNeural', 'Thomas (British Neural - Conversational)', 'Natural UK cadence and smooth phrasing'),
-      ('en-US-GuyNeural', 'Guy (US Neural - Studio Male)', 'Polished, authoritative US broadcaster tone'),
-      ('en-US-ChristopherNeural', 'Christopher (US Neural - Confident)', 'Direct, crisp and focused'),
-      ('en-IE-EmilyNeural', 'Emily (Irish Neural - F.R.I.D.A.Y.)', 'Charming, brisk Irish accent'),
+      ('es-MX-JorgeNeural', 'Jorge (México Neural)', 'Voz masculina mexicana, clara y natural'),
+      ('es-ES-AlvaroNeural', 'Álvaro (España Neural)', 'Voz masculina española, profesional'),
+      ('en-GB-RyanNeural', 'Ryan (Neural Británico)', 'Estilo cálido y articulado'),
+      ('en-US-GuyNeural', 'Guy (US Neural)', 'Tono autoritativo de locutor'),
+      ('en-US-ChristopherNeural', 'Christopher (US Neural)', 'Directo y enfocado'),
     ];
 
     return Card(
@@ -360,11 +425,11 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text(
-                'Always-On Continuous Listening',
+                'Escucha Siempre Activa',
                 style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
               ),
               subtitle: const Text(
-                'Desk mode: listens silently in the background, ignores room chatter, and wakes on "Hey Jarvis"',
+                'Modo escritorio: escucha en segundo plano, ignora ruido ambiente y se activa con "Hey Zero"',
                 style: TextStyle(fontSize: 12),
               ),
               value: _settings.jarvisAlwaysOn,
@@ -384,11 +449,11 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text(
-                'Ultra-Realistic Studio Neural Voice',
+                'Voz Neural de Estudio Ultra-Realista',
                 style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
               ),
               subtitle: const Text(
-                'Broadcast-grade natural human voice synthesis (auto-falls back offline)',
+                'Síntesis de voz humana natural de calidad broadcast (respaldo offline automático)',
                 style: TextStyle(fontSize: 12),
               ),
               value: _settings.useNeuralVoice,
@@ -400,12 +465,12 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             const SizedBox(height: 8),
 
             const Text(
-              'Voice Model & Personality',
+              'Modelo de Voz & Personalidad',
               style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 4),
             Text(
-              'Select the studio human voice for Jarvis spoken responses.',
+              'Selecciona la voz humana de estudio para las respuestas habladas de Zero.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -449,11 +514,11 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                 ),
                 const SizedBox(width: 10),
                 IconButton.filledTonal(
-                  tooltip: 'Test voice',
+                  tooltip: 'Probar voz',
                   icon: const Icon(Icons.volume_up_rounded, size: 22),
                   onPressed: () async {
                     await VoiceService.instance.speak(
-                      'All systems operational, sir. Standing by for your command.',
+                      'Todos los sistemas operativos. Esperando tu comando.',
                     );
                   },
                 ),
@@ -493,12 +558,12 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
               segments: const [
                 ButtonSegment(
                   value: PersonalityArchetype.jarvis,
-                  label: Text('JARVIS', style: TextStyle(fontSize: 11)),
+                  label: Text('ZERO', style: TextStyle(fontSize: 11)),
                   icon: Icon(Icons.shield_outlined, size: 16),
                 ),
                 ButtonSegment(
                   value: PersonalityArchetype.companion,
-                  label: Text('Friend', style: TextStyle(fontSize: 11)),
+                  label: Text('Amigo', style: TextStyle(fontSize: 11)),
                   icon: Icon(Icons.favorite_outline, size: 16),
                 ),
                 ButtonSegment(
@@ -610,11 +675,11 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text(
-                'Self-Evolving Skills & Workflows',
+                'Habilidades & Flujos Auto-Evolutivos',
                 style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
               ),
               subtitle: const Text(
-                'Hermes Engine: automatically detects user intent and engages hardware protocols',
+                'Motor Hermes: detecta automáticamente la intención del usuario y activa protocolos de hardware',
                 style: TextStyle(fontSize: 12),
               ),
               value: _settings.jarvisWorkflowsEnabled,
@@ -626,7 +691,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             if (_settings.jarvisWorkflowsEnabled) ...[
               const SizedBox(height: 8),
               Text(
-                'ACTIVE HARDWARE PROTOCOLS',
+                'PROTOCOLOS DE HARDWARE ACTIVOS',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
@@ -777,15 +842,15 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Tactical Sentry Watchdog',
+                        'Vigilante Centinela Táctico',
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       Text(
                         isArmed
-                            ? 'ARMED // Monitoring accelerometer & perimeter'
-                            : 'STANDBY // Motion sensors disarmed',
+                            ? 'ARMADO // Monitoreando acelerómetro y perímetro'
+                            : 'EN ESPERA // Sensores de movimiento desarmados',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
@@ -906,13 +971,13 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Floating Arc-Reactor HUD',
+                        'Esfera Flotante Zero',
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       const Text(
-                        'System-Wide Holographic Overlay',
+                        'Overlay Holográfico del Sistema',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
@@ -943,8 +1008,8 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
                       }
                       await FlutterOverlayWindow.showOverlay(
                         enableDrag: true,
-                        overlayTitle: 'J.A.R.V.I.S. HUD',
-                        overlayContent: 'Stark Arc Reactor Core Active',
+                        overlayTitle: 'Zero HUD',
+                        overlayContent: 'Esfera Zero activa',
                         flag: OverlayFlag.defaultFlag,
                         visibility: NotificationVisibility.visibilityPublic,
                         positionGravity: PositionGravity.auto,
@@ -959,7 +1024,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              'Floats over any browser or app. Glows Cyan on standby, turns Emerald Green when listening to your voice, and transitions to Solar Gold when computing or speaking.\n\nTap "Summarize Screen" from any webpage or article to receive an articulate executive briefing spoken aloud by J.A.R.V.I.S.',
+              'Flota sobre cualquier app o navegador. Brilla Cian en espera, cambia a Verde Esmeralda al escucharte y transita a Dorado Solar al procesar o hablar.\n\nToca "Resumir Pantalla" desde cualquier página web o artículo para recibir un briefing ejecutivo articulado hablado por Zero.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
                 height: 1.4,
@@ -1025,7 +1090,7 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              'J.A.R.V.I.S. no longer navigates phone settings or taps the screen for routine diagnostic tasks. Hardware specifications, top launcher applications, screen time statistics, and file system creation execute via direct Android APIs.',
+              'Zero ya no navega los ajustes del teléfono ni toca la pantalla para tareas de diagnóstico rutinarias. Especificaciones de hardware, apps principales, estadísticas de tiempo en pantalla y creación de archivos se ejecutan vía APIs directas de Android.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
                 height: 1.4,
@@ -1117,11 +1182,11 @@ class _JarvisSettingsScreenState extends State<JarvisSettingsScreen> {
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: const Text(
-                'Jarvis Eye Optical Perception',
+                'Percepción Óptica Zero Eye',
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
               ),
               subtitle: const Text(
-                'Real-time camera snapshot & optical analysis (inspects objects, documents, physical errors, receipts, circuit boards) with LLM visual synthesis',
+                'Captura de cámara en tiempo real y análisis óptico (inspecciona objetos, documentos, errores físicos, recibos, circuitos) con síntesis visual LLM',
                 style: TextStyle(fontSize: 12),
               ),
               value: _settings.jarvisEyeEnabled,

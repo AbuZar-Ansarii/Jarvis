@@ -42,9 +42,21 @@ class SettingsService extends ChangeNotifier {
   // AI provider
   // ------------------------------------------------------------------
 
+  /// Default bridge proxy URL — users deploy their own Cloudflare Worker
+  /// so the app works out of the box without any API key.
+  static const String defaultBridgeProxyUrl =
+        'https://zero-proxy.c9476468.workers.dev';
+  
+  
+
   /// Well-known OpenAI-compatible providers.
   static const Map<String, ({String label, String baseUrl, String model})>
   providers = {
+    'bridge': (
+      label: 'Zero Proxy (sin API Key)',
+      baseUrl: '',
+      model: 'gemini-2.5-flash',
+    ),
     'deepseek': (
       label: 'DeepSeek',
       baseUrl: 'https://api.deepseek.com/v1',
@@ -78,7 +90,18 @@ class SettingsService extends ChangeNotifier {
     'custom': (label: 'Custom (OpenAI-compatible)', baseUrl: '', model: ''),
   };
 
-  String get provider => _prefs?.getString('ai_provider') ?? 'deepseek';
+  /// Whether the app uses the bridge proxy (no API key needed).
+  bool get useBridgeProxy => provider == 'bridge';
+
+  /// The bridge proxy URL (Cloudflare Worker endpoint).
+  String get bridgeProxyUrl =>
+      _prefs?.getString('bridge_proxy_url') ?? defaultBridgeProxyUrl;
+  Future<void> setBridgeProxyUrl(String value) async {
+    await _prefs?.setString('bridge_proxy_url', value.trim());
+    notifyListeners();
+  }
+
+  String get provider => _prefs?.getString('ai_provider') ?? 'bridge';
   Future<void> setProvider(String value) async {
     await _prefs?.setString('ai_provider', value);
     final preset = providers[value];
@@ -240,19 +263,28 @@ class SettingsService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Voice profile: 'paul' (British Jarvis), 'friday' (Irish), 'stark' (US), 'kip' (Deep), 'cortana' (Smooth).
-  String get jarvisVoice => _prefs?.getString('jarvis_voice') ?? 'paul';
+  /// Voice profile: 'zero' (Spanish default), 'jorge' (MX), 'alvaro' (ES), 'diego' (MX deep), 'pablo' (ES).
+  String get jarvisVoice => _prefs?.getString('jarvis_voice') ?? 'zero';
   Future<void> setJarvisVoice(String value) async {
     await _prefs?.setString('jarvis_voice', value);
     notifyListeners();
   }
 
   /// Studio Neural Voice (Edge-TTS) for ultra-realistic human speech.
-  /// Defaults to en-GB-RyanNeural (Paul Bettany British JARVIS style).
+  /// Defaults to es-MX-JorgeNeural (Spanish masculine Zero voice).
   String get jarvisNeuralVoice =>
-      _prefs?.getString('jarvis_neural_voice') ?? 'en-GB-RyanNeural';
+      _prefs?.getString('jarvis_neural_voice') ?? 'es-MX-JorgeNeural';
   Future<void> setJarvisNeuralVoice(String value) async {
     await _prefs?.setString('jarvis_neural_voice', value);
+    notifyListeners();
+  }
+
+  /// Configurable operator name — how Zero addresses the user.
+  /// Defaults to 'Jefe' if the user hasn't set one.
+  String get operatorName =>
+      _prefs?.getString('zero_operator_name') ?? 'Jefe';
+  Future<void> setOperatorName(String value) async {
+    await _prefs?.setString('zero_operator_name', value.trim());
     notifyListeners();
   }
 

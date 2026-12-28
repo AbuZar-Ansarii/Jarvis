@@ -99,29 +99,29 @@ class VoiceService {
     final profile = voiceProfile ?? SettingsService.instance.jarvisVoice;
     try {
       switch (profile) {
-        case 'friday':
-          await _tts.setLanguage('en-IE');
-          await _tts.setPitch(1.05);
-          await _tts.setSpeechRate(0.52);
+        case 'jorge':
+          await _tts.setLanguage('es-MX');
+          await _tts.setPitch(0.90);
+          await _tts.setSpeechRate(0.50);
           break;
-        case 'stark':
-          await _tts.setLanguage('en-US');
-          await _tts.setPitch(0.95);
-          await _tts.setSpeechRate(0.55);
-          break;
-        case 'kip':
-          await _tts.setLanguage('en-GB');
-          await _tts.setPitch(0.78);
+        case 'alvaro':
+          await _tts.setLanguage('es-ES');
+          await _tts.setPitch(0.88);
           await _tts.setSpeechRate(0.48);
           break;
-        case 'cortana':
-          await _tts.setLanguage('en-US');
-          await _tts.setPitch(1.10);
+        case 'diego':
+          await _tts.setLanguage('es-MX');
+          await _tts.setPitch(0.80);
+          await _tts.setSpeechRate(0.46);
+          break;
+        case 'pablo':
+          await _tts.setLanguage('es-ES');
+          await _tts.setPitch(0.95);
           await _tts.setSpeechRate(0.52);
           break;
-        case 'paul':
+        case 'zero':
         default:
-          await _tts.setLanguage('en-GB');
+          await _tts.setLanguage('es-MX');
           await _tts.setPitch(0.86);
           await _tts.setSpeechRate(0.48);
 
@@ -132,12 +132,13 @@ class VoiceService {
                 if (v is Map) {
                   final name = (v['name'] ?? '').toString().toLowerCase();
                   final locale = (v['locale'] ?? '').toString().toLowerCase();
-                  if (locale.contains('en-gb') || locale.contains('en_gb')) {
-                    if (name.contains('gbd') ||
-                        name.contains('gbb') ||
-                        name.contains('male') ||
-                        name.contains('-r-') ||
-                        name.contains('language') && name.contains('b')) {
+                  if (locale.contains('es-mx') || locale.contains('es_mx') ||
+                      locale.contains('es-es') || locale.contains('es_es')) {
+                    if (name.contains('male') ||
+                        name.contains('hombre') ||
+                        name.contains('-d-') ||
+                        name.contains('jorge') ||
+                        name.contains('alvaro')) {
                       await _tts.setVoice({
                         'name': v['name'].toString(),
                         'locale': v['locale'].toString(),
@@ -179,7 +180,7 @@ class VoiceService {
       _ttsReady = true;
     } catch (_) {
       try {
-        await _tts.setLanguage('en-US');
+        await _tts.setLanguage('es-MX');
         _ttsReady = true;
       } catch (_) {
         _ttsReady = false;
@@ -244,14 +245,14 @@ class VoiceService {
     } catch (_) {}
   }
 
-  /// Sanitizes text so speech synthesizers pronounce acronyms like Jarvis naturally
-  /// instead of spelling out letters like "J dot A dot R dot V dot I dot S".
   String sanitizeForSpeech(String text) {
     return text
-        .replaceAll(RegExp(r'J\.A\.R\.V\.I\.S\.?', caseSensitive: false), 'Jarvis')
-        .replaceAll(RegExp(r'\bJ\.A\.R\.V\.I\.S\b', caseSensitive: false), 'Jarvis')
-        .replaceAll(RegExp(r'J\s*\.\s*A\s*\.\s*R\s*\.\s*V\s*\.\s*I\s*\.\s*S\.?', caseSensitive: false), 'Jarvis')
-        .replaceAll(RegExp(r'\bJARVIS\b'), 'Jarvis')
+        .replaceAll(RegExp(r'Z\.E\.R\.O\.?', caseSensitive: false), 'Zero')
+        .replaceAll(RegExp(r'\bZERO\b'), 'Zero')
+        .replaceAll(RegExp(r'J\.A\.R\.V\.I\.S\.?', caseSensitive: false), 'Zero')
+        .replaceAll(RegExp(r'\bJ\.A\.R\.V\.I\.S\b', caseSensitive: false), 'Zero')
+        .replaceAll(RegExp(r'J\s*\.\s*A\s*\.\s*R\s*\.\s*V\s*\.\s*I\s*\.\s*S\.?', caseSensitive: false), 'Zero')
+        .replaceAll(RegExp(r'\bJARVIS\b'), 'Zero')
         .replaceAll('*', '')
         .replaceAll('#', '')
         .replaceAll('`', '')

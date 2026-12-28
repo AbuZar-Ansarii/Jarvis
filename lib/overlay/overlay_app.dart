@@ -38,11 +38,11 @@ class _OverlayAppState extends State<OverlayApp>
 
   bool _expanded = false;
 
-  // JARVIS Real-Time Phase State
-  String _jarvisPhase = 'idle'; // 'idle', 'listening', 'thinking', 'speaking', 'executing'
-  String _jarvisStatus = 'STANDBY // SAY "HEY JARVIS"';
+  // Zero Real-Time Phase State
+  String _jarvisPhase = 'idle';
+  String _jarvisStatus = 'ESPERA // DI "HEY ZERO"';
   String? _screenSummary;
-  String _summaryTitle = 'Screen Article Summary';
+  String _summaryTitle = 'Resumen de Artículo en Pantalla';
 
   bool get _busy =>
       _jarvisPhase == 'thinking' ||
@@ -93,7 +93,7 @@ class _OverlayAppState extends State<OverlayApp>
       } else if (type == 'screen_summary') {
         setState(() {
           _screenSummary = decoded['summary']?.toString();
-          _summaryTitle = decoded['title']?.toString() ?? 'Screen Article Summary';
+          _summaryTitle = decoded['title']?.toString() ?? 'Resumen de Artículo en Pantalla';
         });
         if (!_expanded) {
           _expand();
@@ -135,7 +135,7 @@ class _OverlayAppState extends State<OverlayApp>
   }
 
   // ------------------------------------------------------------------
-  // Floating Arc Reactor Holographic Bubble
+  // Floating Siri-Style Luminous Sphere
   // ------------------------------------------------------------------
 
   Widget _buildBubble() {
@@ -149,52 +149,31 @@ class _OverlayAppState extends State<OverlayApp>
         child: AnimatedBuilder(
           animation: _reactorController,
           builder: (context, child) {
-            final angle = _reactorController.value * 2 * math.pi * (isComputing ? 2.5 : 1.0);
+            final t = _reactorController.value;
             return Container(
-              width: 78,
-              height: 78,
+              width: 82,
+              height: 82,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: color.withValues(alpha: isListening ? 0.75 : 0.5),
-                    blurRadius: isListening ? 22 : 16,
-                    spreadRadius: isListening ? 3 : 1,
+                    color: color.withValues(alpha: isListening ? 0.80 : 0.45),
+                    blurRadius: isListening ? 28 : 18,
+                    spreadRadius: isListening ? 5 : 2,
+                  ),
+                  BoxShadow(
+                    color: Colors.white.withValues(alpha: isListening ? 0.25 : 0.10),
+                    blurRadius: 10,
+                    spreadRadius: 0,
                   ),
                 ],
               ),
               child: CustomPaint(
-                painter: ArcReactorPainter(
+                painter: SiriSpherePainter(
                   coreColor: color,
-                  rotationAngle: angle,
-                  isPulsing: isListening || isComputing,
-                ),
-                child: Center(
-                  child: Container(
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.black.withValues(alpha: 0.8),
-                      border: Border.all(color: color, width: 1.5),
-                      boxShadow: [
-                        BoxShadow(
-                          color: color,
-                          blurRadius: 8,
-                          spreadRadius: 1,
-                        ),
-                      ],
-                    ),
-                    child: Icon(
-                      isListening
-                          ? Icons.mic
-                          : isComputing
-                              ? Icons.auto_awesome
-                              : Icons.bolt,
-                      color: color,
-                      size: 14,
-                    ),
-                  ),
+                  animationValue: t,
+                  isListening: isListening,
+                  isComputing: isComputing,
                 ),
               ),
             );
@@ -268,7 +247,7 @@ class _OverlayAppState extends State<OverlayApp>
           child: Row(
             children: [
               const Text(
-                'J.A.R.V.I.S.',
+                'Z E R O',
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 13,
@@ -294,7 +273,7 @@ class _OverlayAppState extends State<OverlayApp>
         ),
         IconButton(
           visualDensity: VisualDensity.compact,
-          tooltip: 'Close',
+          tooltip: 'Cerrar',
           icon: const Icon(Icons.close_rounded, color: Colors.white70, size: 20),
           onPressed: _collapse,
         ),
@@ -356,7 +335,7 @@ class _OverlayAppState extends State<OverlayApp>
                     padding: const EdgeInsets.symmetric(vertical: 6),
                   ),
                   icon: const Icon(Icons.refresh, size: 14),
-                  label: const Text('Rescan', style: TextStyle(fontSize: 11)),
+                  label: const Text('Re-escanear', style: TextStyle(fontSize: 11)),
                   onPressed: () => _sendCommand({'command': 'summarize_screen'}),
                 ),
               ),
@@ -371,7 +350,7 @@ class _OverlayAppState extends State<OverlayApp>
                     elevation: 0,
                   ),
                   icon: const Icon(Icons.volume_up, size: 14),
-                  label: const Text('Read Aloud', style: TextStyle(fontSize: 11)),
+                  label: const Text('Leer en Voz Alta', style: TextStyle(fontSize: 11)),
                   onPressed: () {
                     if (_screenSummary != null) {
                       _sendCommand({'command': 'jarvis_command', 'goal': 'speak ${_screenSummary!}'});
@@ -402,7 +381,7 @@ class _OverlayAppState extends State<OverlayApp>
           ),
           const SizedBox(height: 12),
           const Text(
-            'Screen Article Summarizer',
+            'Resumidor de Artículos en Pantalla',
             style: TextStyle(
               color: Colors.white,
               fontSize: 13,
@@ -411,7 +390,7 @@ class _OverlayAppState extends State<OverlayApp>
           ),
           const SizedBox(height: 4),
           const Text(
-            'Open any article or browser page,\nthen tap below for an executive summary.',
+            'Abre cualquier artículo o página web,\nluego toca abajo para un resumen ejecutivo.',
             textAlign: TextAlign.center,
             style: TextStyle(color: Colors.white54, fontSize: 10.5, height: 1.4),
           ),
@@ -425,7 +404,7 @@ class _OverlayAppState extends State<OverlayApp>
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
             icon: const Icon(Icons.bolt, size: 16),
-            label: const Text('Summarize Current Screen', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+            label: const Text('Resumir Pantalla Actual', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
             onPressed: () => _sendCommand({'command': 'summarize_screen'}),
           ),
         ],
@@ -435,82 +414,130 @@ class _OverlayAppState extends State<OverlayApp>
 }
 
 // ------------------------------------------------------------------
-// Arc Reactor Holographic Custom Painter
+// Siri-Style Luminous Sphere Custom Painter
 // ------------------------------------------------------------------
 
-class ArcReactorPainter extends CustomPainter {
+class SiriSpherePainter extends CustomPainter {
   final Color coreColor;
-  final double rotationAngle;
-  final bool isPulsing;
+  final double animationValue;
+  final bool isListening;
+  final bool isComputing;
 
-  ArcReactorPainter({
+  SiriSpherePainter({
     required this.coreColor,
-    required this.rotationAngle,
-    required this.isPulsing,
+    required this.animationValue,
+    required this.isListening,
+    required this.isComputing,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2;
+    final radius = size.width / 2 - 2;
+    final t = animationValue * 2 * math.pi;
 
-    // 1. Dark circular backing
-    final bgPaint = Paint()
-      ..color = const Color(0xEE050B14)
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(center, radius - 2, bgPaint);
-
-    // 2. Outer metallic ring
-    final outerRing = Paint()
-      ..color = coreColor.withValues(alpha: 0.85)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.2;
-    canvas.drawCircle(center, radius - 4, outerRing);
-
-    // 3. Inner containment ring
-    final innerRing = Paint()
-      ..color = coreColor.withValues(alpha: 0.45)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
-    canvas.drawCircle(center, radius - 14, innerRing);
-
-    // 4. Rotating Arc segments / Coils (10 segments)
-    final coilPaint = Paint()
-      ..color = coreColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.6
-      ..strokeCap = StrokeCap.round;
-
-    const segmentCount = 10;
-    const arcLength = (2 * math.pi / segmentCount) * 0.6;
-    final arcRadius = radius - 9;
-
-    for (int i = 0; i < segmentCount; i++) {
-      final startAngle = rotationAngle + (i * 2 * math.pi / segmentCount);
-      canvas.drawArc(
-        Rect.fromCircle(center: center, radius: arcRadius),
-        startAngle,
-        arcLength,
-        false,
-        coilPaint,
-      );
-    }
-
-    // 5. Ambient core glow
-    final glowPaint = Paint()
+    // 1. Dark translucent halo backdrop
+    final haloPaint = Paint()
       ..shader = RadialGradient(
         colors: [
-          coreColor.withValues(alpha: isPulsing ? 0.9 : 0.6),
-          coreColor.withValues(alpha: 0.0),
+          const Color(0xFF0A0E1A).withValues(alpha: 0.95),
+          const Color(0xFF050810).withValues(alpha: 0.80),
+          Colors.transparent,
         ],
-      ).createShader(Rect.fromCircle(center: center, radius: radius - 12));
-    canvas.drawCircle(center, radius - 12, glowPaint);
+        stops: const [0.0, 0.7, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: radius + 4));
+    canvas.drawCircle(center, radius + 4, haloPaint);
+
+    // 2. Multi-layer luminous sphere body with gradient
+    final spherePaint = Paint()
+      ..shader = RadialGradient(
+        center: const Alignment(-0.2, -0.3),
+        radius: 0.85,
+        colors: [
+          Colors.white.withValues(alpha: isListening ? 0.95 : 0.75),
+          coreColor.withValues(alpha: 0.85),
+          coreColor.withValues(alpha: 0.55),
+          coreColor.withValues(alpha: 0.20),
+          Colors.transparent,
+        ],
+        stops: const [0.0, 0.25, 0.50, 0.75, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: radius));
+    canvas.drawCircle(center, radius - 4, spherePaint);
+
+    // 3. Fluid wave distortion bands (Siri-style organic motion)
+    final wavePaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8
+      ..strokeCap = StrokeCap.round;
+
+    final waveCount = isListening ? 5 : (isComputing ? 4 : 3);
+    final waveAmplitude = isListening ? 6.0 : (isComputing ? 4.5 : 2.5);
+
+    for (int w = 0; w < waveCount; w++) {
+      final waveOffset = w * (math.pi / waveCount);
+      final waveAlpha = (0.4 + (w / waveCount) * 0.3).clamp(0.0, 1.0);
+      final waveColor = w % 2 == 0
+          ? coreColor.withValues(alpha: waveAlpha)
+          : Colors.white.withValues(alpha: waveAlpha * 0.7);
+      wavePaint.color = waveColor;
+
+      final path = Path();
+      final bandRadius = radius * (0.55 + w * 0.07);
+      final speed = isComputing ? 2.5 : (isListening ? 1.8 : 1.0);
+
+      for (int i = 0; i <= 60; i++) {
+        final angle = (i / 60) * 2 * math.pi;
+        final wave = math.sin(angle * 3 + t * speed + waveOffset) * waveAmplitude +
+            math.sin(angle * 5 + t * speed * 1.3 + waveOffset) * (waveAmplitude * 0.4);
+        final r = bandRadius + wave;
+        final x = center.dx + r * math.cos(angle);
+        final y = center.dy + r * math.sin(angle);
+        if (i == 0) {
+          path.moveTo(x, y);
+        } else {
+          path.lineTo(x, y);
+        }
+      }
+      path.close();
+      canvas.drawPath(path, wavePaint);
+    }
+
+    // 4. Inner bright core with pulsating glow
+    final pulseScale = 1.0 + math.sin(t * 1.5) * (isListening ? 0.15 : 0.08);
+    final coreRadius = radius * 0.22 * pulseScale;
+    final corePaint = Paint()
+      ..shader = RadialGradient(
+        colors: [
+          Colors.white,
+          Colors.white.withValues(alpha: 0.85),
+          coreColor.withValues(alpha: 0.6),
+          Colors.transparent,
+        ],
+        stops: const [0.0, 0.3, 0.6, 1.0],
+      ).createShader(Rect.fromCircle(center: center, radius: coreRadius * 2.2));
+    canvas.drawCircle(center, coreRadius * 2.2, corePaint);
+    canvas.drawCircle(center, coreRadius * 0.5,
+        Paint()..color = Colors.white.withValues(alpha: 0.95));
+
+    // 5. Specular highlight (glass reflection)
+    final specularCenter = Offset(center.dx - radius * 0.22, center.dy - radius * 0.28);
+    final specularPaint = Paint()
+      ..shader = RadialGradient(
+        colors: [
+          Colors.white.withValues(alpha: 0.50),
+          Colors.white.withValues(alpha: 0.15),
+          Colors.transparent,
+        ],
+        stops: const [0.0, 0.4, 1.0],
+      ).createShader(Rect.fromCircle(center: specularCenter, radius: radius * 0.35));
+    canvas.drawCircle(specularCenter, radius * 0.35, specularPaint);
   }
 
   @override
-  bool shouldRepaint(covariant ArcReactorPainter oldDelegate) {
+  bool shouldRepaint(covariant SiriSpherePainter oldDelegate) {
     return oldDelegate.coreColor != coreColor ||
-        oldDelegate.rotationAngle != rotationAngle ||
-        oldDelegate.isPulsing != isPulsing;
+        oldDelegate.animationValue != animationValue ||
+        oldDelegate.isListening != isListening ||
+        oldDelegate.isComputing != isComputing;
   }
 }

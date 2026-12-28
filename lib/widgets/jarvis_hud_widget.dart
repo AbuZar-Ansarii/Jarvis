@@ -430,7 +430,7 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
                                         ),
                                         const SizedBox(width: 5),
                                         Text(
-                                          isAlwaysOn ? 'ALWAYS-ON: ON' : 'ALWAYS-ON',
+                                          isAlwaysOn ? 'SIEMPRE ACTIVO' : 'SIEMPRE ON',
                                           style: TextStyle(
                                             color: color,
                                             fontSize: 9.5,
@@ -631,7 +631,7 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
                                         ),
                                         const SizedBox(width: 5),
                                         Text(
-                                          isArc ? 'ARC' : 'JARVIS',
+                                          isArc ? 'ARC' : 'ZERO',
                                           style: TextStyle(
                                             color: podColor,
                                             fontSize: 9.5,
@@ -708,10 +708,10 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
                       padding: const EdgeInsets.only(bottom: 18),
                       child: Text(
                         isListening
-                            ? 'LISTENING // TAP TO FINISH'
+                            ? 'ESCUCHANDO // TOCA PARA TERMINAR'
                             : (_jarvis.phase == JarvisPhase.thinking
-                                ? 'COMPUTING RESPONSE...'
-                                : 'TAP SCREEN TO COMMUNICATE'),
+                                ? 'PROCESANDO RESPUESTA...'
+                                : 'TOCA LA PANTALLA PARA COMUNICARTE'),
                         style: TextStyle(
                           color: themeColor.withValues(
                             alpha: isListening || _jarvis.phase == JarvisPhase.thinking ? 0.55 : 0.22,
@@ -1123,7 +1123,7 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'CORE // STARK-VIII\nCONSCIOUSNESS // ACTIVE\nNODES // 1024-SYNC',
+          'NÚCLEO // ZERO-VIII\nCONCIENCIA // ACTIVA\nNODOS // 1024-SYNC',
           style: TextStyle(
             color: color.withValues(alpha: 0.22),
             fontSize: 8.5,
@@ -1146,8 +1146,8 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
       children: [
         Text(
           isArc
-              ? 'QUANTUM // SYNCED\nSTABILITY // 99.8%\nCHIRALITY // NOMINAL'
-              : 'SUIT // MARK LXXXV\nHOLO // 3D-AVATAR\nTELEMETRY // OPTIC',
+              ? 'CUÁNTICO // SINCRONIZADO\nESTABILIDAD // 99.8%\nQUIRALIDAD // NOMINAL'
+              : 'TRAJE // MARK LXXXV\nHOLO // AVATAR-3D\nTELEMETRÍA // ÓPTICA',
           textAlign: TextAlign.end,
           style: TextStyle(
             color: color.withValues(alpha: 0.22),
@@ -1176,18 +1176,18 @@ class _JarvisHudWidgetState extends State<JarvisHudWidget>
     switch (_jarvis.phase) {
       case JarvisPhase.listening:
         color = const Color(0xFF00E5FF);
-        label = 'LISTENING';
+        label = 'ESCUCHANDO';
         icon = Icons.graphic_eq_rounded;
         break;
       case JarvisPhase.thinking:
         color = const Color(0xFFFFD700);
-        label = 'COMPUTING';
+        label = 'PROCESANDO';
         icon = Icons.psychology_outlined;
         break;
       case JarvisPhase.executing:
         color = const Color(0xFFFF9100);
         final step = _jarvis.currentStep;
-        label = step > 0 ? 'AUTOMATION STEP #$step' : 'TASK IN PROGRESS';
+        label = step > 0 ? 'AUTOMATIZACIÓN PASO #$step' : 'TAREA EN PROGRESO';
         icon = Icons.bolt_rounded;
         break;
       default:
