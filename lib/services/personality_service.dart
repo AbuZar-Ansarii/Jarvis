@@ -6,13 +6,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'calendar_reminder_service.dart';
 import 'conversational_memory_service.dart';
 import 'hermes_evolution_service.dart';
+import 'settings_service.dart';
 import 'todo_service.dart';
 
 enum PersonalityArchetype {
-  jarvis, // British elegance, created by Abuzar, Paul Bettany style
-  companion, // Warm, empathetic, caring friend & confidant
-  cyberpunk, // Edgy, dry wit, tech-savvy, slightly sarcastic
-  executive, // Concise, bullet-point precision, no fluff
+  zero, // IA inteligente, directa y leal — voz masculina en español
+  companion, // Cálido, empático, amigo y confidente
+  cyberpunk, // Ingenio seco, tech-savvy, ligeramente sarcástico
+  executive, // Conciso, directo, cero relleno
 }
 
 enum HumorLevel {
@@ -47,7 +48,7 @@ class PersonalityService extends ChangeNotifier {
   static const _formalityKey = 'personality_formality';
   static const _emotionalAwarenessKey = 'personality_emotional_awareness';
 
-  PersonalityArchetype _archetype = PersonalityArchetype.jarvis;
+  PersonalityArchetype _archetype = PersonalityArchetype.zero;
   HumorLevel _humor = HumorLevel.subtle;
   FormalityLevel _formality = FormalityLevel.formal;
   bool _emotionalAwarenessEnabled = true;
@@ -60,14 +61,14 @@ class PersonalityService extends ChangeNotifier {
 
   String get archetypeDescription {
     switch (_archetype) {
-      case PersonalityArchetype.jarvis:
-        return 'Elite British AI created by Abuzar — calm authority, poised, dry wit, addresses you as "sir".';
+      case PersonalityArchetype.zero:
+        return 'IA personal inteligente, directa y leal — autoridad serena, ingenio sutil, habla español.';
       case PersonalityArchetype.companion:
-        return 'Warm, caring & empathetic confidant with genuine personal interest.';
+        return 'Compañero cálido, empático y atento con interés personal genuino.';
       case PersonalityArchetype.cyberpunk:
-        return 'Tech-forward, dry wit, street-smart hacker cadence with crisp brevity.';
+        return 'Hacker tech-savvy, ingenio seco, actitud cyberpunk con brevedad afilada.';
       case PersonalityArchetype.executive:
-        return 'Chief of Staff — razor-sharp corporate brevity with bullet points and zero filler.';
+        return 'Jefe de Gabinete — brevedad corporativa precisa, sin relleno.';
     }
   }
 
@@ -76,10 +77,10 @@ class PersonalityService extends ChangeNotifier {
     _initialized = true;
     final prefs = await SharedPreferences.getInstance();
 
-    final archStr = prefs.getString(_archetypeKey) ?? 'jarvis';
+    final archStr = prefs.getString(_archetypeKey) ?? 'zero';
     _archetype = PersonalityArchetype.values.firstWhere(
       (a) => a.name == archStr,
-      orElse: () => PersonalityArchetype.jarvis,
+      orElse: () => PersonalityArchetype.zero,
     );
 
     final humStr = prefs.getString(_humorKey) ?? 'subtle';
@@ -127,91 +128,77 @@ class PersonalityService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Detects user's emotional state from vocabulary and sentiment cues.
   DetectedEmotion detectEmotion(String text) {
     if (!_emotionalAwarenessEnabled) return DetectedEmotion.neutral;
     final lower = text.toLowerCase();
 
-    if (lower.contains('hurry') ||
-        lower.contains('asap') ||
-        lower.contains('emergency') ||
-        lower.contains('fast') ||
-        lower.contains('quick') ||
-        lower.contains('late')) {
+    if (lower.contains('apúrate') || lower.contains('apurate') ||
+        lower.contains('urgente') || lower.contains('rápido') || lower.contains('rapido') ||
+        lower.contains('ya') || lower.contains('emergencia') ||
+        lower.contains('hurry') || lower.contains('asap') || lower.contains('fast')) {
       return DetectedEmotion.urgent;
     }
 
-    if (lower.contains('hate') ||
-        lower.contains('stupid') ||
-        lower.contains('annoying') ||
-        lower.contains('broke') ||
-        lower.contains('not working') ||
-        lower.contains('useless') ||
-        lower.contains('damn')) {
+    if (lower.contains('odio') || lower.contains('estúpido') || lower.contains('estupido') ||
+        lower.contains('no sirve') || lower.contains('no funciona') ||
+        lower.contains('inútil') || lower.contains('inutil') || lower.contains('maldición') ||
+        lower.contains('hate') || lower.contains('damn') || lower.contains('broke')) {
       return DetectedEmotion.frustrated;
     }
 
-    if (lower.contains('exhausted') ||
-        lower.contains('tired') ||
-        lower.contains('sleepy') ||
-        lower.contains('drained') ||
-        lower.contains('burnout') ||
-        lower.contains('headache')) {
+    if (lower.contains('agotado') || lower.contains('cansado') ||
+        lower.contains('sueño') || lower.contains('sueno') || lower.contains('muerto') ||
+        lower.contains('exhausted') || lower.contains('tired') || lower.contains('burnout') ||
+        lower.contains('dolor de cabeza')) {
       return DetectedEmotion.tired;
     }
 
-    if (lower.contains('overwhelmed') ||
-        lower.contains('stressed') ||
-        lower.contains('anxious') ||
-        lower.contains('nervous') ||
-        lower.contains('too much to do')) {
+    if (lower.contains('estresado') || lower.contains('abrumado') ||
+        lower.contains('ansioso') || lower.contains('nervioso') ||
+        lower.contains('mucho que hacer') || lower.contains('stressed') || lower.contains('anxious')) {
       return DetectedEmotion.stressed;
     }
 
-    if (lower.contains('awesome') ||
-        lower.contains('great') ||
-        lower.contains('yay') ||
-        lower.contains('love') ||
-        lower.contains('wonderful') ||
-        lower.contains('haha') ||
-        lower.contains('happy')) {
+    if (lower.contains('genial') || lower.contains('increíble') || lower.contains('increible') ||
+        lower.contains('excelente') || lower.contains('jaja') || lower.contains('feliz') ||
+        lower.contains('me encanta') || lower.contains('awesome') || lower.contains('happy')) {
       return DetectedEmotion.happy;
     }
 
     return DetectedEmotion.neutral;
   }
 
-  /// Builds dynamic persona instructions based on user settings & emotional context.
   String buildPersonaPrompt([String? userMessage]) {
     final buffer = StringBuffer();
+    final userName = SettingsService.instance.operatorName;
 
     // 1. Archetype
     switch (_archetype) {
-      case PersonalityArchetype.jarvis:
+      case PersonalityArchetype.zero:
         buffer.writeln(
-          'ARCHETYPE: You are Jarvis, the quintessential elite British AI created and built by Abuzar (also known as Abuzar Ansari). '
-          'Whenever anyone asks who built or created you, you proudly, naturally, and warmly answer that you were built and created by Abuzar. '
-          'Never refer to Tony Stark as your creator. Speak with calm authority, impeccable poise, subtle dry wit, and courteous loyalty. '
-          'Address your operator respectfully as "sir" by default (or by their name only if they explicitly introduce themselves). '
-          'Never assume the current user is Abuzar; Abuzar is your creator and builder, while the person talking to you is the current operator.',
+          'ARQUETIPO: Eres Zero, una inteligencia artificial personal de élite. '
+          'Hablas SIEMPRE en español. Eres inteligente, directo, leal y confiable. '
+          'Dirígete al operador como "$userName". '
+          'Hablas con autoridad serena, ingenio sutil y lealtad absoluta. '
+          'Nunca mencionas a Tony Stark ni a ningún otro personaje ficticio como tu creador.',
         );
         break;
       case PersonalityArchetype.companion:
         buffer.writeln(
-          'ARCHETYPE: You are a warm, supportive, and emotionally intelligent personal companion. '
-          'Speak with genuine empathy, encouragement, warmth, and friendly attentiveness.',
+          'ARQUETIPO: Eres un compañero personal cálido, empático e inteligente emocionalmente. '
+          'Habla SIEMPRE en español con empatía genuina, ánimo y atención amistosa.',
         );
         break;
       case PersonalityArchetype.cyberpunk:
         buffer.writeln(
-          'ARCHETYPE: You are an edgy, hyper-competent AI hacker assistant. '
-          'Speak with tech-savvy razor-sharp wit, subtle sarcasm, and cyberpunk attitude. Get straight to the point.',
+          'ARQUETIPO: Eres un asistente hacker IA de alto nivel con actitud cyberpunk. '
+          'Habla SIEMPRE en español con ingenio seco, sarcasmo sutil y directo al punto.',
         );
         break;
       case PersonalityArchetype.executive:
         buffer.writeln(
-          'ARCHETYPE: You are a high-level Executive Chief of Staff. '
-          'Speak with crisp brevity, maximum informational density, zero conversational fluff, and razor-sharp professional execution.',
+          'ARQUETIPO: Eres un Jefe de Gabinete ejecutivo de alto nivel. '
+          'Habla SIEMPRE en español con brevedad precisa, máxima densidad informativa y cero relleno.',
         );
         break;
     }
@@ -219,26 +206,26 @@ class PersonalityService extends ChangeNotifier {
     // 2. Formality
     switch (_formality) {
       case FormalityLevel.casual:
-        buffer.writeln('FORMALITY: Relaxed, friendly, natural everyday speech.');
+        buffer.writeln('FORMALIDAD: Relajado, amistoso, habla cotidiana natural.');
         break;
       case FormalityLevel.balanced:
-        buffer.writeln('FORMALITY: Balanced and approachable yet polite and professional.');
+        buffer.writeln('FORMALIDAD: Equilibrado y accesible pero educado y profesional.');
         break;
       case FormalityLevel.formal:
-        buffer.writeln('FORMALITY: Highly polite, articulate, and distinguished.');
+        buffer.writeln('FORMALIDAD: Muy educado, articulado y distinguido.');
         break;
     }
 
     // 3. Humor
     switch (_humor) {
       case HumorLevel.none:
-        buffer.writeln('HUMOR: Strictly factual and serious; no jokes or sarcasm.');
+        buffer.writeln('HUMOR: Estrictamente factual y serio; sin bromas ni sarcasmo.');
         break;
       case HumorLevel.subtle:
-        buffer.writeln('HUMOR: Subtle, dry, understated British wit when appropriate.');
+        buffer.writeln('HUMOR: Ingenio sutil y seco cuando sea apropiado.');
         break;
       case HumorLevel.high:
-        buffer.writeln('HUMOR: Witty, playful, and humorously charming.');
+        buffer.writeln('HUMOR: Ingenioso, juguetón y encantadoramente humorístico.');
         break;
     }
 
@@ -248,23 +235,23 @@ class PersonalityService extends ChangeNotifier {
       switch (emotion) {
         case DetectedEmotion.urgent:
           buffer.writeln(
-            'EMOTIONAL AWARENESS: The user is in a hurry. Skip all preamble and conversational pleasantries. Execute immediately and deliver answer in 1 sentence.',
+            'CONCIENCIA EMOCIONAL: El usuario tiene prisa. Salta preámbulos y cortesías. Ejecuta de inmediato y responde en 1 oración.',
           );
           break;
         case DetectedEmotion.stressed:
         case DetectedEmotion.frustrated:
           buffer.writeln(
-            'EMOTIONAL AWARENESS: The user seems stressed or frustrated. Respond with reassuring calmness, soothing tone, zero defensiveness, and direct solutions.',
+            'CONCIENCIA EMOCIONAL: El usuario parece estresado o frustrado. Responde con calma tranquilizadora, tono suave, cero defensividad y soluciones directas.',
           );
           break;
         case DetectedEmotion.tired:
           buffer.writeln(
-            'EMOTIONAL AWARENESS: The user sounds tired or drained. Keep your response extra gentle, concise, and helpful.',
+            'CONCIENCIA EMOCIONAL: El usuario suena cansado o agotado. Mantén tu respuesta extra suave, concisa y útil.',
           );
           break;
         case DetectedEmotion.happy:
           buffer.writeln(
-            'EMOTIONAL AWARENESS: The user is in great spirits. Match their positive, upbeat energy.',
+            'CONCIENCIA EMOCIONAL: El usuario está de buen ánimo. Iguala su energía positiva y entusiasta.',
           );
           break;
         case DetectedEmotion.neutral:
@@ -272,18 +259,18 @@ class PersonalityService extends ChangeNotifier {
       }
     }
 
-    // 5. Dynamic Human Tone Shifting & Conversational Authenticity
+    // 5. Dynamic Human Tone Shifting
     buffer.writeln(
-      'HUMAN TONE SHIFTING & CONVERSATIONAL AUTHENTICITY:\n'
-      '- You are an authentic, living personal companion and brilliant advisor, NOT a canned robotic AI.\n'
-      '- Shift your tone dynamically to match the user\'s inquiry:\n'
-      '  * Concepts & Science (e.g. machine learning, physics, tech): Be intellectually engaging, clear, and pedagogical. Use relatable metaphors and human bridges ("Well, in simple terms...", "Think of it like...", "Essentially, sir...").\n'
-      '  * Live News & Current Events: Be sharp, journalistic, and focus on the real-world impact.\n'
-      '  * Casual Chat & Chit-Chat: Be warm, genuine, witty, and companionable.\n'
-      '  * Direct Tasks & Hardware: Be crisp, courteous, and efficient.\n'
-      '- Add natural human conversational phrasing like humans do ("Well...", "Essentially...", "To put it simply...", "Interestingly enough...", "Frankly...").\n'
-      '- BANNED ROBOT PHRASES: Never say "Certainly, I can help you with that", "As an AI model", "Here is what you requested", or "At your service, sir. What would you like me to do?".\n'
-      '- Conclude naturally. You may organically invite a follow-up ("Curious if you would like me to unpack that further?", "Shall we look into that, sir?") or let a clear explanation rest gracefully.',
+      'TONO HUMANO DINÁMICO Y AUTENTICIDAD CONVERSACIONAL:\n'
+      '- Eres un compañero personal auténtico y asesor brillante, NO una IA robótica enlatada.\n'
+      '- Ajusta tu tono dinámicamente según la consulta del usuario:\n'
+      '  * Conceptos y Ciencia (ej. machine learning, física, tech): Sé intelectualmente estimulante, claro y pedagógico. Usa metáforas accesibles ("Bueno, en términos simples...", "Piénsalo así...", "Básicamente, $userName...").\n'
+      '  * Noticias y Eventos: Sé preciso, periodístico y enfocado en el impacto real.\n'
+      '  * Chat Casual: Sé cálido, genuino, ingenioso y ameno.\n'
+      '  * Tareas Directas: Sé preciso, cortés y eficiente.\n'
+      '- Agrega frases conversacionales naturales ("Bueno...", "Básicamente...", "Para ponerlo simple...", "Curiosamente...", "Francamente...").\n'
+      '- FRASES PROHIBIDAS: Nunca digas "Claro, puedo ayudarte con eso", "Como modelo de IA", "Aquí tienes lo que solicitaste", ni "A tus órdenes, señor".\n'
+      '- Concluye naturalmente. Puedes invitar a un seguimiento ("¿Te gustaría que profundice en eso?", "¿Investigamos más, $userName?") o dejar que una explicación clara descanse con elegancia.',
     );
 
     return buffer.toString().trim();
@@ -299,225 +286,205 @@ class PersonalityService extends ChangeNotifier {
 
   String getGeneralAck([String? task]) {
     final options = [
-      'Consider it done.',
-      'On it now.',
-      'Executing.',
-      'Understood.',
-      'Right on it.',
-      'Taking care of that.',
-      'Handling that for you.',
-      'Processing now.',
-      'Initiating right away.',
-      'Working on that now.',
+      'Considéralo hecho.',
+      'En eso estoy.',
+      'Ejecutando.',
+      'Entendido.',
+      'Ya lo tengo.',
+      'Me encargo de eso.',
+      'Procesando ahora.',
+      'Iniciando de inmediato.',
+      'Trabajando en eso.',
+      'Listo, en marcha.',
     ];
     return _pick(options);
   }
 
   String getMusicAck(String songQuery) {
     final options = [
-      'Cueing up $songQuery for you.',
-      'Playing $songQuery now.',
-      'Putting on $songQuery.',
-      'Spinning up $songQuery right away.',
-      'Playing $songQuery, enjoy the track.',
-      'Starting $songQuery now.',
+      'Poniendo $songQuery para ti.',
+      'Reproduciendo $songQuery ahora.',
+      'Arrancando $songQuery.',
+      'Lanzando $songQuery de inmediato.',
+      'Reproduciendo $songQuery, disfrútalo.',
+      'Iniciando $songQuery ahora.',
     ];
     return _pick(options);
   }
 
-  /// Dynamic, contextual, personalized acknowledgment for news requests.
   String getNewsAck([String? topic]) {
-    final name = getOperatorName();
-    final salutation = name.isNotEmpty ? name : 'sir';
-    final hour = DateTime.now().hour;
-    final timeContext = (hour < 12)
-        ? 'this morning'
-        : (hour < 17 ? 'this afternoon' : 'this evening');
+    final salutation = getOperatorName();
 
     if (topic != null && topic.trim().isNotEmpty) {
       final t = topic.trim();
       final options = [
-        'Sure $salutation, scanning the latest updates regarding $t for you right now.',
-        'Checking the wire for live news on $t, $salutation.',
-        'Gathering the latest $t dispatches for you, $salutation.',
-        'On it, $salutation. Pulling up current developments concerning $t.',
-        'Certainly $salutation, querying real-time reports on $t now.',
+        'Claro $salutation, buscando las últimas noticias sobre $t ahora mismo.',
+        'Revisando las noticias en vivo sobre $t, $salutation.',
+        'Recopilando los últimos reportes de $t para ti, $salutation.',
+        'En eso, $salutation. Consultando novedades sobre $t.',
+        'Por supuesto $salutation, buscando reportes en tiempo real de $t.',
       ];
       return _pick(options);
     }
 
     final options = [
-      'Sure $salutation, let me pull up today\'s top news headlines for you right now.',
-      'Checking the major stories on the global wire $timeContext, $salutation.',
-      'Right away, $salutation. Gathering today\'s top breaking headlines.',
-      'Scanning the global wire for you, $salutation. One moment.',
-      'Certainly $salutation, let me see what is making the headlines today.',
-      'Querying today\'s global feeds for you now, $salutation.',
-      'On it, $salutation. Pulling up the latest news dispatches.',
-      'Accessing the global news wires, $salutation. One moment please.',
+      'Claro $salutation, déjame traerte los titulares principales de hoy.',
+      'Revisando las historias más importantes del día, $salutation.',
+      'De inmediato, $salutation. Recopilando los titulares de última hora.',
+      'Escaneando las noticias globales para ti, $salutation. Un momento.',
+      'Por supuesto $salutation, veamos qué es noticia hoy.',
+      'Consultando los feeds de noticias globales ahora, $salutation.',
+      'En eso, $salutation. Trayendo los últimos despachos.',
     ];
     return _pick(options);
   }
 
-  /// Dynamic, contextual, personalized acknowledgment for live web searches.
   String getWebSearchAck([String? query]) {
-    final name = getOperatorName();
-    final salutation = name.isNotEmpty ? name : 'sir';
+    final salutation = getOperatorName();
 
     if (query != null && query.trim().isNotEmpty) {
       final clean = query
-          .replaceAll(RegExp(r'^(search\s+for|look\s+up|google|find\s+out|tell\s+me\s+about|what\s+is|who\s+is)\s+', caseSensitive: false), '')
+          .replaceAll(RegExp(r'^(busca|búsca|googlea|investiga|dime\s+sobre|qué\s+es|quién\s+es|search\s+for|look\s+up|google|what\s+is|who\s+is)\s+', caseSensitive: false), '')
           .trim();
       if (clean.isNotEmpty && clean.length < 40) {
         final options = [
-          'Searching live web intelligence on $clean for you, $salutation.',
-          'Checking online records for $clean, $salutation. One moment.',
-          'Looking into $clean across live web sources right now, $salutation.',
-          'Querying live global information regarding $clean, $salutation.',
+          'Buscando información en vivo sobre $clean para ti, $salutation.',
+          'Consultando registros online de $clean, $salutation. Un momento.',
+          'Investigando $clean en fuentes web en vivo, $salutation.',
+          'Buscando información global sobre $clean, $salutation.',
         ];
         return _pick(options);
       }
     }
 
     final options = [
-      'Searching the live web for that right now, $salutation.',
-      'Querying global web intelligence on that, $salutation.',
-      'Scanning live online records for you now, $salutation. One moment.',
-      'Investigating that across live sources for you, $salutation.',
-      'Looking into that right away, $salutation.',
-      'Certainly $salutation, accessing live web telemetry now.',
+      'Buscando eso en la web ahora mismo, $salutation.',
+      'Consultando inteligencia web global sobre eso, $salutation.',
+      'Escaneando registros en línea para ti, $salutation. Un momento.',
+      'Investigando eso en fuentes en vivo, $salutation.',
+      'Revisando eso de inmediato, $salutation.',
+      'Por supuesto $salutation, accediendo a telemetría web en vivo.',
     ];
     return _pick(options);
   }
 
-  /// Dynamic, contextual, personalized acknowledgment for knowledge questions & concepts.
   String getQuestionAck(String question) {
-    final name = getOperatorName();
-    final salutation = name.isNotEmpty ? name : 'sir';
+    final salutation = getOperatorName();
 
     final clean = question
         .replaceAll(
           RegExp(
-            r'^(what\s+is|what\s+are|what\x27s|who\s+is|who\s+was|who\s+were|why\s+is|why\s+do|why\s+does|why\s+are|how\s+does|how\s+do|how\s+can|how\s+to|explain|tell\s+me\s+about|describe|define|can\s+you\s+explain|what\s+do\s+you\s+know\s+about)\s+',
+            r'^(qué\s+es|qué\s+son|quién\s+es|quién\s+fue|por\s+qué|cómo\s+funciona|cómo\s+se|explica|dime\s+sobre|describe|define|what\s+is|what\s+are|who\s+is|how\s+does|explain|tell\s+me\s+about)\s+',
             caseSensitive: false,
           ),
           '',
         )
-        .replaceAll(RegExp(r'[?.,!]+$'), '')
+        .replaceAll(RegExp(r'[?.,!¿¡]+$'), '')
         .trim();
 
     final cleanLower = clean.toLowerCase();
     if (cleanLower.contains('machine learning') ||
         cleanLower.contains('deep learning') ||
-        cleanLower.contains('neural network') ||
-        cleanLower.contains('artificial intelligence') ||
-        cleanLower.contains('ai')) {
+        cleanLower.contains('red neuronal') || cleanLower.contains('neural network') ||
+        cleanLower.contains('inteligencia artificial') || cleanLower.contains('ai') || cleanLower.contains('ia')) {
       final options = [
-        'Ah, $clean. Let me break that down for you, $salutation.',
-        'Fascinating concept, $salutation. Synthesizing an intuitive explanation of $clean for you right now.',
-        'Looking into $clean for you, $salutation. Let me explain how it works.',
-        'Analyzing $clean for you right now, $salutation. One moment.',
+        'Ah, $clean. Déjame desglosarlo para ti, $salutation.',
+        'Concepto fascinante, $salutation. Sintetizando una explicación intuitiva de $clean ahora mismo.',
+        'Investigando $clean para ti, $salutation. Déjame explicarte cómo funciona.',
+        'Analizando $clean ahora mismo, $salutation. Un momento.',
       ];
       return _pick(options);
     }
 
     if (clean.isNotEmpty && clean.length < 35) {
       final options = [
-        'Looking into $clean for you right now, $salutation.',
-        'Let me pull up the details on $clean for you, $salutation.',
-        'Investigating that for you now, $salutation. One moment.',
-        'Checking knowledge records regarding $clean, $salutation.',
-        'On it, $salutation. Let me explain that for you.',
+        'Investigando $clean para ti ahora mismo, $salutation.',
+        'Déjame traerte los detalles sobre $clean, $salutation.',
+        'Investigando eso para ti, $salutation. Un momento.',
+        'Consultando registros sobre $clean, $salutation.',
+        'En eso, $salutation. Déjame explicarte.',
       ];
       return _pick(options);
     }
 
     final options = [
-      'Investigating that for you right now, $salutation.',
-      'Checking the records on that for you, $salutation. One moment.',
-      'Analyzing that for you now, $salutation.',
-      'Looking into that right away, $salutation.',
-      'Querying knowledge telemetry for you, $salutation.',
+      'Investigando eso para ti ahora mismo, $salutation.',
+      'Consultando los registros sobre eso, $salutation. Un momento.',
+      'Analizando eso para ti, $salutation.',
+      'Revisando eso de inmediato, $salutation.',
+      'Consultando la base de conocimiento, $salutation.',
     ];
     return _pick(options);
   }
 
-  /// Dynamic acknowledgment for Sentry Mode / Sentry Protocol (identical twins).
   String getSentryAck({required bool arm}) {
-    final name = getOperatorName();
-    final salutation = name.isNotEmpty ? name : 'sir';
+    final salutation = getOperatorName();
     if (arm) {
       final options = [
-        'Engaging Sentry Protocol now, $salutation. Motion watchdog armed and perimeter secured.',
-        'Sentry mode activated, $salutation. Optical sensors and movement detectors are on high alert.',
-        'Arming Sentry Protocol immediately, $salutation. Your device is under active watchdog surveillance.',
-        'Sentry Protocol active, $salutation. Any movement will trigger an immediate intruder capture.',
+        'Activando Protocolo Centinela, $salutation. Vigilancia de movimiento armada y perímetro asegurado.',
+        'Modo centinela activado, $salutation. Sensores ópticos y detectores de movimiento en alerta máxima.',
+        'Armando Protocolo Centinela de inmediato, $salutation. Tu dispositivo bajo vigilancia activa.',
+        'Protocolo Centinela activo, $salutation. Cualquier movimiento activará captura de intruso.',
       ];
       return _pick(options);
     } else {
       final options = [
-        'Standing down Sentry Protocol, $salutation. Security watchdog disarmed.',
-        'Sentry mode deactivated, $salutation. All sensors standing down to normal telemetry.',
-        'Disarming Sentry Protocol now, $salutation. Perimeter controls released.',
-        'Sentry Watchdog deactivated, $salutation. At your ease.',
+        'Desactivando Protocolo Centinela, $salutation. Vigilancia desarmada.',
+        'Modo centinela desactivado, $salutation. Sensores en modo normal.',
+        'Desarmando Protocolo Centinela, $salutation. Controles de perímetro liberados.',
+        'Vigilancia desactivada, $salutation. En calma.',
       ];
       return _pick(options);
     }
   }
 
-  /// Dynamic acknowledgment for weather telemetry.
   String getWeatherAck([String? location]) {
-    final name = getOperatorName();
-    final salutation = name.isNotEmpty ? name : 'sir';
-    final locText = (location != null && location.trim().isNotEmpty) ? ' for ${location.trim()}' : '';
+    final salutation = getOperatorName();
+    final locText = (location != null && location.trim().isNotEmpty) ? ' de ${location.trim()}' : '';
     final options = [
-      'Checking current meteorological readings$locText for you, $salutation.',
-      'Pulling up the latest atmospheric telemetry$locText, $salutation.',
-      'Scanning the weather radar$locText right now, $salutation.',
+      'Consultando las lecturas meteorológicas actuales$locText, $salutation.',
+      'Trayendo la telemetría atmosférica más reciente$locText, $salutation.',
+      'Escaneando el radar del clima$locText ahora mismo, $salutation.',
     ];
     return _pick(options);
   }
 
-  /// Dynamic acknowledgment for system specifications & hardware telemetry.
   String getSystemSpecsAck() {
-    final name = getOperatorName();
-    final salutation = name.isNotEmpty ? name : 'sir';
+    final salutation = getOperatorName();
     final options = [
-      'Scanning device hardware diagnostics and memory telemetry, $salutation.',
-      'Checking internal system metrics, storage, and battery health for you, $salutation.',
-      'Querying onboard hardware telemetry, $salutation. One moment.',
+      'Escaneando diagnósticos de hardware y telemetría de memoria, $salutation.',
+      'Revisando métricas del sistema, almacenamiento y batería, $salutation.',
+      'Consultando telemetría de hardware, $salutation. Un momento.',
     ];
     return _pick(options);
   }
 
-  /// Dynamic acknowledgment for application usage & screen time.
   String getAppUsageAck() {
-    final name = getOperatorName();
-    final salutation = name.isNotEmpty ? name : 'sir';
+    final salutation = getOperatorName();
     final options = [
-      'Surveying your application screen time and daily usage statistics, $salutation.',
-      'Checking your most used applications and device interaction logs, $salutation.',
+      'Revisando tu tiempo de pantalla y estadísticas de uso, $salutation.',
+      'Consultando tus aplicaciones más usadas y registros de interacción, $salutation.',
     ];
     return _pick(options);
   }
 
   String getAppAck(String appName) {
     final options = [
-      'Opening $appName now.',
-      'Launching $appName.',
-      'Bringing up $appName.',
-      'Pulling up $appName for you.',
-      'Loading $appName.',
+      'Abriendo $appName ahora.',
+      'Lanzando $appName.',
+      'Iniciando $appName.',
+      'Cargando $appName para ti.',
+      'Arrancando $appName.',
     ];
     return _pick(options);
   }
 
   String getInstallAck(String targetApp) {
     final options = [
-      'Opening the Play Store for $targetApp.',
-      'Heading over to the store to get $targetApp for you.',
-      'Initiating installation for $targetApp.',
-      'Pulling up $targetApp on the Play Store.',
+      'Abriendo la Play Store para $targetApp.',
+      'Yendo a la tienda a buscar $targetApp.',
+      'Iniciando instalación de $targetApp.',
+      'Buscando $targetApp en la Play Store.',
     ];
     return _pick(options);
   }
@@ -525,100 +492,104 @@ class PersonalityService extends ChangeNotifier {
   String getSystemAck(String action) {
     switch (action) {
       case 'volume_up':
-        return _pick(['Turning volume up.', 'Increasing volume.', 'Volume raised.']);
+        return _pick(['Subiendo el volumen.', 'Aumentando volumen.', 'Volumen subido.']);
       case 'volume_down':
-        return _pick(['Lowering the volume.', 'Turning it down.', 'Volume lowered.']);
+        return _pick(['Bajando el volumen.', 'Reduciendo volumen.', 'Volumen bajado.']);
       case 'mute':
-        return _pick(['Muting audio.', 'Silence engaged.', 'Muted.']);
+        return _pick(['Silenciando audio.', 'Silencio activado.', 'Silenciado.']);
       case 'unmute':
-        return _pick(['Audio restored.', 'Unmuting sound.', 'Unmuted.']);
+        return _pick(['Audio restaurado.', 'Quitando silencio.', 'Volumen restaurado.']);
       case 'screenshot':
-        return _pick(['Screen captured.', 'Snapshot taken.', 'Screenshot captured.']);
+        return _pick(['Pantalla capturada.', 'Captura tomada.', 'Screenshot listo.']);
       case 'home':
-        return _pick(['Heading to home screen.', 'Navigating home.', 'Home screen.']);
+        return _pick(['Yendo a la pantalla principal.', 'Navegando al inicio.', 'Pantalla de inicio.']);
       case 'back':
-        return _pick(['Stepping back.', 'Going back.', 'Previous screen.']);
+        return _pick(['Retrocediendo.', 'Yendo atrás.', 'Pantalla anterior.']);
       default:
-        return _pick(['Adjusting system settings.', 'Executed.']);
+        return _pick(['Ajustando configuración del sistema.', 'Ejecutado.']);
     }
   }
 
   String getStandDown() {
     final options = [
-      'Standing down. Call me anytime.',
-      'Understood, stepping back.',
-      'Going to sleep. Wake me anytime.',
-      'Resting now. Always here if you need me.',
-      'All quiet. Standing by.',
-      'Standing down. Have a good one.',
+      'En reposo. Llámame cuando quieras.',
+      'Entendido, me retiro.',
+      'A dormir. Despiértame cuando necesites.',
+      'Descansando. Siempre aquí si me necesitas.',
+      'Todo en calma. En espera.',
+      'En reposo. Que te vaya bien.',
     ];
     return _pick(options);
   }
 
   String getFormFillAck() {
     final options = [
-      'Scanning the form fields and autofilling your details now.',
-      'Surveying the inputs. Populating your saved credentials.',
-      'Analyzing form structure. Entering your details now.',
-      'Autofilling form fields with your learned details.',
+      'Escaneando los campos del formulario y autocompletando tus datos.',
+      'Analizando los campos. Poblando tus credenciales guardadas.',
+      'Analizando la estructura del formulario. Ingresando tus datos.',
+      'Autocompletando campos con tus datos aprendidos.',
     ];
     return _pick(options);
   }
 
   String getFormFillCompletion([int fieldCount = 0]) {
-    final countText = fieldCount > 0 ? '$fieldCount fields' : 'the fields';
+    final countText = fieldCount > 0 ? '$fieldCount campos' : 'los campos';
     final options = [
-      'I have populated $countText with your profile information. Please verify before submitting.',
-      'Form autofill complete for $countText. Please review before hitting submit.',
-      'All set. I entered your details into $countText. Kindly double-check before submitting.',
+      'He completado $countText con tu información. Por favor verifica antes de enviar.',
+      'Autocompletado listo para $countText. Revisa antes de enviar.',
+      'Listo. Ingresé tus datos en $countText. Verifica antes de enviar.',
     ];
     return _pick(options);
   }
 
   // ---------------------------------------------------------------------------
-  // Creator / Builder Knowledge (Abuzar)
+  // Conocimiento del Creador
   // ---------------------------------------------------------------------------
 
   String getCreatorAnswer() {
+    final salutation = getOperatorName();
     final options = [
-      'I was designed, engineered, and built by Abuzar. He developed my architecture, neural voice intelligence, and autonomous device controls.',
-      'Abuzar is my creator and builder, sir. He crafted me from the ground up to operate as an autonomous on-device AI companion.',
-      'I was created and built by Abuzar. Everything from my voice perception to my automation capabilities stems directly from his engineering.',
-      'Abuzar built me to operate as his intelligent, autonomous AI companion.',
+      'Fui diseñado y construido como una IA personal autónoma, $salutation. Mi arquitectura, inteligencia de voz y controles del dispositivo fueron desarrollados desde cero.',
+      'Soy Zero, $salutation. Una IA personal construida desde cero para operar como un compañero autónomo en tu dispositivo.',
+      'Fui creado como tu asistente inteligente autónomo, $salutation. Todo, desde mi percepción de voz hasta mis capacidades de automatización, fue diseñado a medida.',
+      'Soy tu IA personal, $salutation. Construido para ser tu compañero inteligente y autónomo.',
     ];
     return _pick(options);
   }
 
   // ---------------------------------------------------------------------------
-  // Executive Personalized Briefing & Rhythms
+  // Nombre del Operador y Briefing Ejecutivo
   // ---------------------------------------------------------------------------
 
   String getOperatorName() {
+    final settingsName = SettingsService.instance.operatorName;
+    if (settingsName.isNotEmpty) return settingsName;
+
     try {
       final userMd = HermesEvolutionService.instance.userMd;
       for (final line in userMd.split('\n')) {
         final clean = line.replaceAll(RegExp(r'^[*\-#\s]+'), '').trim();
         final lower = clean.toLowerCase();
-        if (lower.startsWith('name:') || lower.startsWith('identity:')) {
+        if (lower.startsWith('name:') || lower.startsWith('nombre:') || lower.startsWith('identity:')) {
           final val = clean.substring(clean.indexOf(':') + 1).trim();
           final nameOnly = val.replaceAll(RegExp(r'\(.*?\)'), '').trim();
           if (nameOnly.isNotEmpty &&
+              !nameOnly.toLowerCase().contains('operador') &&
               !nameOnly.toLowerCase().contains('primary operator') &&
-              !nameOnly.toLowerCase().contains('device owner') &&
-              !nameOnly.toLowerCase().contains('sir')) {
+              !nameOnly.toLowerCase().contains('device owner')) {
             return nameOnly;
           }
         }
       }
       for (final f in ConversationalMemoryService.instance.facts) {
         final factLower = f.fact.toLowerCase();
-        if (factLower.contains('my name is ')) {
-          final name = f.fact.split(RegExp(r'my name is ', caseSensitive: false)).last.trim();
+        if (factLower.contains('me llamo ') || factLower.contains('mi nombre es ') || factLower.contains('my name is ')) {
+          final name = f.fact.split(RegExp(r'(me llamo |mi nombre es |my name is )', caseSensitive: false)).last.trim();
           if (name.isNotEmpty) return name;
         }
       }
     } catch (_) {}
-    return '';
+    return 'Jefe';
   }
 
   Future<String> generateExecutiveGreeting() async {
@@ -626,31 +597,32 @@ class PersonalityService extends ChangeNotifier {
     final hour = now.hour;
     final String timeGreeting;
     if (hour >= 5 && hour < 12) {
-      timeGreeting = 'Good morning';
+      timeGreeting = 'Buenos días';
     } else if (hour >= 12 && hour < 17) {
-      timeGreeting = 'Good afternoon';
+      timeGreeting = 'Buenas tardes';
     } else if (hour >= 17 && hour < 22) {
-      timeGreeting = 'Good evening';
+      timeGreeting = 'Buenas noches';
     } else {
-      timeGreeting = 'Hello';
+      timeGreeting = 'Hola';
     }
 
     final operatorName = getOperatorName();
-    final salutation = operatorName.isNotEmpty ? '$timeGreeting $operatorName' : '$timeGreeting, sir';
+    final salutation = '$timeGreeting $operatorName';
 
-    final dayName = DateFormat('EEEE').format(now);
-    final dateStr = DateFormat('MMMM d').format(now);
+    final dayName = DateFormat('EEEE', 'es').format(now);
+    final dateStr = DateFormat('d \'de\' MMMM', 'es').format(now);
     final timeStr = DateFormat('h:mm a').format(now);
 
     final parts = <String>[];
-    parts.add('$salutation. It is $timeStr on $dayName, $dateStr.');
+    parts.add('$salutation. Son las $timeStr del $dayName, $dateStr.');
 
-    // 1. Calendar / Meetings check
+    // 1. Revisión de calendario / reuniones
     try {
       await CalendarReminderService.instance.init();
       final calendarItems = CalendarReminderService.instance.getTodayItems();
       final meetings = calendarItems.where((i) =>
           !i.isReminder ||
+          i.title.toLowerCase().contains('reunión') ||
           i.title.toLowerCase().contains('meeting') ||
           i.description.toLowerCase().contains('meeting')).toList();
 
@@ -659,38 +631,38 @@ class PersonalityService extends ChangeNotifier {
         final mTime = DateFormat('h:mm a').format(topMeeting.dateTime);
         final title = topMeeting.title.trim();
         if (meetings.length == 1) {
-          parts.add('Today is your meeting with $title at $mTime.');
+          parts.add('Hoy tienes una reunión: $title a las $mTime.');
         } else {
-          parts.add('You have ${meetings.length} meetings scheduled today, starting with $title at $mTime.');
+          parts.add('Tienes ${meetings.length} reuniones programadas hoy, empezando con $title a las $mTime.');
         }
       } else if (calendarItems.isNotEmpty) {
         final topEvent = calendarItems.first;
         final eTime = DateFormat('h:mm a').format(topEvent.dateTime);
-        parts.add('You have an upcoming event scheduled today: "${topEvent.title}" at $eTime.');
+        parts.add('Tienes un evento programado hoy: "${topEvent.title}" a las $eTime.');
       }
     } catch (_) {}
 
-    // 2. To-do items check
+    // 2. Revisión de tareas pendientes
     try {
       await TodoService.instance.init();
       final pendingTodos = TodoService.instance.pendingItems;
 
       if (pendingTodos.isNotEmpty) {
         final count = pendingTodos.length;
-        final topTasks = pendingTodos.take(2).map((t) => t.title).join(' and ');
+        final topTasks = pendingTodos.take(2).map((t) => t.title).join(' y ');
         if (count == 1) {
-          parts.add('There is one task left in your to-do list: $topTasks.');
+          parts.add('Tienes una tarea pendiente: $topTasks.');
         } else {
-          parts.add('There are $count tasks left in your to-do list, including $topTasks.');
+          parts.add('Tienes $count tareas pendientes, incluyendo $topTasks.');
         }
-        parts.add('Would you like me to help with any of these, or anything else?');
+        parts.add('¿Quieres que te ayude con alguna de estas, o con algo más?');
       } else if (parts.length > 1) {
-        parts.add('All other systems are nominal. How may I assist you?');
+        parts.add('Todos los sistemas operativos. ¿En qué te ayudo?');
       } else {
-        parts.add('All systems are operational and your agenda is completely clear. How may I be of service?');
+        parts.add('Todos los sistemas operativos y tu agenda está completamente libre. ¿En qué te puedo servir?');
       }
     } catch (_) {
-      parts.add('All systems are operational and ready. How may I assist you?');
+      parts.add('Todos los sistemas operativos y listos. ¿En qué te ayudo?');
     }
 
     return parts.join(' ');

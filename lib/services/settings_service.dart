@@ -240,19 +240,28 @@ class SettingsService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Voice profile: 'paul' (British Jarvis), 'friday' (Irish), 'stark' (US), 'kip' (Deep), 'cortana' (Smooth).
-  String get jarvisVoice => _prefs?.getString('jarvis_voice') ?? 'paul';
+  /// Voice profile: 'zero' (Spanish default), 'jorge' (MX), 'alvaro' (ES), 'diego' (MX deep), 'pablo' (ES).
+  String get jarvisVoice => _prefs?.getString('jarvis_voice') ?? 'zero';
   Future<void> setJarvisVoice(String value) async {
     await _prefs?.setString('jarvis_voice', value);
     notifyListeners();
   }
 
   /// Studio Neural Voice (Edge-TTS) for ultra-realistic human speech.
-  /// Defaults to en-GB-RyanNeural (Paul Bettany British JARVIS style).
+  /// Defaults to es-MX-JorgeNeural (Spanish masculine Zero voice).
   String get jarvisNeuralVoice =>
-      _prefs?.getString('jarvis_neural_voice') ?? 'en-GB-RyanNeural';
+      _prefs?.getString('jarvis_neural_voice') ?? 'es-MX-JorgeNeural';
   Future<void> setJarvisNeuralVoice(String value) async {
     await _prefs?.setString('jarvis_neural_voice', value);
+    notifyListeners();
+  }
+
+  /// Configurable operator name — how Zero addresses the user.
+  /// Defaults to 'Jefe' if the user hasn't set one.
+  String get operatorName =>
+      _prefs?.getString('zero_operator_name') ?? 'Jefe';
+  Future<void> setOperatorName(String value) async {
+    await _prefs?.setString('zero_operator_name', value.trim());
     notifyListeners();
   }
 

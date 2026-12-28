@@ -12,7 +12,7 @@ import 'settings_service.dart';
 
 /// Ultra-realistic Neural Text-To-Speech powered by Microsoft Studio Neural voices.
 ///
-/// Produces broadcast-grade natural British human speech (Paul Bettany / JARVIS style)
+/// Produces broadcast-grade natural Spanish masculine speech (Zero voice)
 /// with authentic breathing, cadence, and intonation.
 class EdgeTtsService {
   EdgeTtsService._();
@@ -509,13 +509,13 @@ class EdgeTtsService {
 
     // Fast-path: Check disk cache
     final cacheDir = await getTemporaryDirectory();
-    final jarvisDir = Directory('${cacheDir.path}/jarvis_audio');
-    if (!jarvisDir.existsSync()) {
-      jarvisDir.createSync(recursive: true);
+    final zeroDir = Directory('${cacheDir.path}/zero_audio');
+    if (!zeroDir.existsSync()) {
+      zeroDir.createSync(recursive: true);
     }
 
     final key = md5.convert(utf8.encode('$selectedVoice:$text')).toString();
-    final cachedFile = File('${jarvisDir.path}/$key.mp3');
+    final cachedFile = File('${zeroDir.path}/$key.mp3');
     if (cachedFile.existsSync() && cachedFile.lengthSync() > 1024) {
       return cachedFile;
     }
@@ -539,7 +539,7 @@ class EdgeTtsService {
           'Cache-Control': 'no-cache',
           'Origin': 'chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold',
           'Accept-Encoding': 'gzip, deflate, br, zstd',
-          'Accept-Language': 'en-US,en;q=0.9',
+          'Accept-Language': 'es-MX,es;q=0.9,en-US;q=0.8',
           'Cookie': 'muid=${_generateMuid()};',
         },
       ).timeout(const Duration(seconds: 7));
@@ -560,7 +560,7 @@ class EdgeTtsService {
           .replaceAll("'", '&apos;');
 
       final ssml =
-          "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'><voice name='$selectedVoice'><prosody pitch='+0Hz' rate='+0%' volume='+0%'>$escapedText</prosody></voice></speak>";
+          "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='es-MX'><voice name='$selectedVoice'><prosody pitch='+0Hz' rate='+0%' volume='+0%'>$escapedText</prosody></voice></speak>";
 
       final ssmlMsg = 'X-RequestId:$reqId\r\n'
           'Content-Type:application/ssml+xml\r\n'
