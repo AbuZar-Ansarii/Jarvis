@@ -103,18 +103,18 @@ class TelegramService extends ChangeNotifier {
     final allowed = settings.telegramAllowedChats;
     final owner = settings.telegramOwnerChatId;
 
-    // First contact becomes the owner when no allow-list is configured.
+    // No automatic pairing: only chats added in Settings may send commands.
     if (allowed.isEmpty && owner.isEmpty) {
-      await settings.setTelegramOwnerChatId(chatId);
       await sendMessage(chatId,
-          '👋 PrivateAgent paired with this chat. Send me any task, e.g.\n'
-          '"Open YouTube and search for lofi music".\n\n'
-          'Commands: /status /screenshot /cancel');
+          'Not paired. Your chat ID is $chatId. Add it under Allowed Chat IDs in JARVIS settings.');
       return;
     }
     final isAuthorized =
         allowed.contains(chatId) || (allowed.isEmpty && chatId == owner);
     if (!isAuthorized) return;
+    if (allowed.isNotEmpty && !allowed.contains(owner)) {
+      await settings.setTelegramOwnerChatId(chatId);
+    }
 
     onCommand?.call(chatId, text.trim());
   }

@@ -783,7 +783,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           GlassTextField(
             controller: _chatsController,
             labelText: 'Allowed Chat IDs',
-            hintText: 'Comma-separated (leave empty for auto-pairing)',
+            hintText: 'Comma-separated (send the bot a message to get your ID)',
             prefixIcon: const Icon(Icons.group_outlined, size: 20),
           ),
           const SizedBox(height: 14),
